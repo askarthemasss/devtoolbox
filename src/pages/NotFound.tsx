@@ -8,6 +8,8 @@ const NotFound = () => {
   useSEO(
     "Page not found — AIToolbox",
     `The page you requested does not exist. Browse ${tools.length} free browser-based developer tools.`,
+    undefined,
+    false,
   );
 
   return (

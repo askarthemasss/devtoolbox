@@ -19,6 +19,7 @@ const ToolPage: React.FC = () => {
       ? `${tool.description}. Free browser-based developer tool that runs locally without uploads.`
       : "",
     toolId ? `/tool/${toolId}` : "/",
+    Boolean(tool && Component),
   );
 
   useEffect(() => {
