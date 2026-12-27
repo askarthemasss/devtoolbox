@@ -52,13 +52,14 @@ export function encodeBase32(text: string): string {
 }
 
 export function decodeBase32(encoded: string): string {
-  const clean = encoded.replace(/\s+/g, "").toUpperCase();
-  const normalized = clean.replace(/=+$/, "");
-  const padding = clean.length - normalized.length;
-  const remainder = normalized.length % 8;
-  if (!/^[A-Z2-7]*$/.test(normalized)) {
+  const clean = encoded.replace(/\s+/g, "");
+  const unpadded = clean.replace(/=+$/, "");
+  if (!/^[A-Za-z2-7]*$/.test(unpadded)) {
     throw new Error("Invalid Base32 input");
   }
+  const normalized = unpadded.toUpperCase();
+  const padding = clean.length - normalized.length;
+  const remainder = normalized.length % 8;
   if ([1, 3, 6].includes(remainder) || (padding !== 0 && (remainder === 0 || padding !== 8 - remainder))) {
     throw new Error("Invalid Base32 length");
   }

@@ -66,7 +66,7 @@ describe("base32", () => {
   });
 
   it("rejects nonzero unused bits and malformed padding", () => {
-    for (const value of ["MY=", "MY=======", "MZ======", "MZ", "========", "MZXW6YTB="]) {
+    for (const value of ["MY=", "MY=======", "MZ======", "MZ", "========", "MZXW6YTB=", "ıe======"]) {
       expect(() => decodeBase32(value)).toThrow();
     }
   });
