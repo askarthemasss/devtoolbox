@@ -10,6 +10,7 @@ import { agentCapabilities } from "../src/data/agent-capabilities.ts";
 import { catalogResources } from "./catalog.ts";
 import { createMcpHttpServer } from "./http.ts";
 import { SOCIAL_EXECUTION_BUDGET_MS } from "../src/lib/social.ts";
+import { MAX_TOOL_RESULT_BYTES } from "./validation.ts";
 
 const makeClient = () => new Client({name:"aitoolbox-integration",version:"1.0.0"});
 async function verifyClient(client: Client) {
@@ -24,6 +25,18 @@ async function verifyClient(client: Client) {
   const rejected = await client.callTool({name:"json_format",arguments:{text:"INVALID-TEST-FIXTURE-DATA"}});
   assert.equal(rejected.isError,true);
   assert.ok(!JSON.stringify(rejected).includes("INVALID-TEST-FIXTURE-DATA"));
+  // MCP sends two representations. Measure the serialized result payload received by the real client.
+  for (const text of ["a".repeat(40000),"\\".repeat(30000),"é".repeat(30000)]) {
+    const oversized=await client.callTool({name:"chunk_text",arguments:{text,size:1000,overlap:800}});
+    assert.equal(oversized.isError,true);
+    assert.deepEqual(oversized.structuredContent,{ok:false,error:{code:"LIMIT",message:"Result exceeds output size limit; narrow the input."}});
+    assert.ok(Buffer.byteLength(JSON.stringify(oversized))<=MAX_TOOL_RESULT_BYTES);
+    assert.deepEqual(JSON.parse((oversized.content as {type:string;text:string}[])[0].text),oversized.structuredContent);
+  }
+  const narrow=await client.callTool({name:"chunk_text",arguments:{text:"é".repeat(1000),size:500,overlap:100}});
+  assert.equal(narrow.isError,false);
+  assert.deepEqual(JSON.parse((narrow.content as {type:string;text:string}[])[0].text),narrow.structuredContent);
+  assert.ok(Buffer.byteLength(JSON.stringify(narrow))<=MAX_TOOL_RESULT_BYTES);
   let cursor: string | undefined;
   const allUris = new Set<string>();
   do {
