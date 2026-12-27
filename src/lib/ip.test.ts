@@ -56,6 +56,11 @@ describe("IP parsing", () => {
     expect(publicIp && classifyIp(publicIp)).toBe("Public");
     const loopback6 = parseIp("::1");
     expect(loopback6 && classifyIp(loopback6)).toBe("Loopback");
+    expect(classifyIp(parseIp("255.255.255.255")!)).toBe("Limited broadcast");
+    expect(classifyIp(parseIp("255.255.255.254")!)).toBe("Reserved");
+    expect(classifyIp(parseIp("3fff::1")!)).toBe("Documentation");
+    expect(classifyIp(parseIp("3fff:fff:ffff:ffff:ffff:ffff:ffff:ffff")!)).toBe("Documentation");
+    expect(classifyIp(parseIp("3fff:1000::")!)).toBe("Global unicast");
   });
 });
 

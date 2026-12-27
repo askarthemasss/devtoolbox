@@ -160,6 +160,7 @@ export function classifyIp(ip: ParsedIp): string {
         matchesIPv4(value, "203.0.113.0", 24)) return "Documentation";
     if (matchesIPv4(value, "198.18.0.0", 15)) return "Benchmarking";
     if (matchesIPv4(value, "224.0.0.0", 4)) return "Multicast";
+    if (value === IPV4_MAX) return "Limited broadcast";
     if (matchesIPv4(value, "240.0.0.0", 4)) return "Reserved";
     return "Public";
   }
@@ -170,7 +171,8 @@ export function classifyIp(ip: ParsedIp): string {
   if ((ip.value >> 121n) === 0b1111110n) return "Unique local (fc00::/7)";
   if ((ip.value >> 118n) === 0b1111111010n) return "Link-local (fe80::/10)";
   if ((ip.value >> 120n) === 0xffn) return "Multicast";
-  if (matchesIPv6(ip.value, "2001:db8::", 32)) return "Documentation";
+  // RFC 3849 and RFC 9637 reserve both prefixes for documentation.
+  if (matchesIPv6(ip.value, "2001:db8::", 32) || matchesIPv6(ip.value, "3fff::", 20)) return "Documentation";
   return "Global unicast";
 }
 
