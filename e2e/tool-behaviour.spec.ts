@@ -221,10 +221,10 @@ test.describe("numeric and calculation tools", () => {
     await openTool(page, "unix-timestamp");
     const unit = page.getByRole("group", { name: "Timestamp unit" });
     await unit.getByRole("button", { name: "Milliseconds", exact: true }).click();
-    const timestamp = page.getByLabel("Unix timestamp");
+    const timestamp = page.getByRole("textbox", { name: "Unix timestamp", exact: true });
     await timestamp.fill("946684800123");
     await expect(page.getByText("2000-01-01T00:00:00.123Z", { exact: true })).toBeVisible();
-    const date = page.getByLabel("Date (local time)");
+    const date = page.getByLabel("Date (local time)", { exact: true });
     const local = await date.inputValue();
     expect(local).toMatch(/\.123$/);
     await date.fill(local.replace(/\.123$/, ".456"));
