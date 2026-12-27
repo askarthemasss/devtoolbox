@@ -151,3 +151,21 @@ test.describe("mobile surfaces", () => {
     }
   });
 });
+
+test("browser tools show mapped or related MCP operations without claiming execution", async ({ page }) => {
+  await openTool(page, "json-formatter");
+  const agent = page.getByRole("region", { name: "Use with an AI agent" });
+  await expect(agent.getByRole("link", { name: "json_format", exact: true })).toBeVisible();
+  await expect(agent.getByRole("link", { name: "json_validate", exact: true })).toBeVisible();
+  await agent.getByRole("link", { name: "json_validate", exact: true }).click();
+  await expect(page).toHaveURL(/\/agents\?mode=callable&q=json_validate#catalog$/);
+  await expect(page.getByText("json_validate", { exact: true })).toBeVisible();
+
+  await openTool(page, "yaml-formatter");
+  await expect(agent.getByRole("link", { name: "yaml_to_json", exact: true })).toBeVisible();
+  await expect(agent.getByText("Related operation", { exact: true })).toBeVisible();
+
+  await openTool(page, "xml-formatter");
+  await expect(agent.getByText("No MCP operation is currently mapped to this utility.", { exact: false })).toBeVisible();
+  await expect(agent.getByRole("link", { name: "Connect your agent" })).toBeVisible();
+});

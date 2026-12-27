@@ -4,6 +4,7 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ToolLink from "@/components/ToolLink";
 import { tools, type Tool } from "@/data/tools";
+import { getCapabilityForTool } from "@/data/agent-capabilities";
 
 interface ToolLayoutProps {
   tool: Tool;
@@ -14,6 +15,7 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({ tool, children }) => {
   const categoryTools = tools.filter((entry) => entry.category === tool.category);
   const relatedTools = categoryTools.filter((entry) => entry.id !== tool.id).slice(0, 4);
   const categoryHref = `/tools?category=${encodeURIComponent(tool.category)}`;
+  const capabilities = getCapabilityForTool(tool.id);
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
@@ -53,7 +55,41 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({ tool, children }) => {
       <div className="mx-auto max-w-5xl px-4 py-6">
         {children}
 
-        <div className="mt-10 grid gap-6 border-t border-border pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+        <section aria-labelledby="mcp-operations-heading" className="mt-10 rounded-md border border-border bg-card p-4">
+          <h2 id="mcp-operations-heading" className="font-mono text-sm font-medium text-foreground">
+            Use with an AI agent
+          </h2>
+          {capabilities.length ? (
+            <>
+              <p className="mt-2 text-sm text-muted-foreground">
+                These are actual operations in the local MCP server. An operation may cover only part of this browser tool.
+                Open its schema and example; nothing is executed by clicking.
+              </p>
+              <ul className="mt-3 space-y-2">
+                {capabilities.map((capability) => (
+                  <li key={capability.name} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+                    <Link to={`/agents?mode=callable&q=${encodeURIComponent(capability.name)}#catalog`}
+                      className="break-all font-mono text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      {capability.name}
+                    </Link>
+                    <span className="text-xs text-muted-foreground">
+                      {capability.toolId === tool.id ? "Mapped operation" : "Related operation"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">
+              No MCP operation is currently mapped to this utility. Its browser tool remains available.
+            </p>
+          )}
+          <Link to="/agents#connect" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Connect your agent <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+        </section>
+
+        <div className="mt-6 grid gap-6 border-t border-border pt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <section aria-labelledby="tool-notes-heading">
             <h2
               id="tool-notes-heading"
