@@ -132,7 +132,7 @@ npm run social:local
 
 Open http://127.0.0.1:4173/social. Only the opt-in loopback preview provides the same-origin runner, and the API key remains in that process. Set the same environment variable in your local MCP host for agent access. A restricted key with only the required scopes is recommended. No automatic retries, paid fallback or public usage endpoint. Provider content is untrusted; verify sources and don't share sensitive queries. Hosted deployments remain static. The tests exercise mock provider contracts and local requests, not authenticated live calls.
 
-Some browser utilities have one or more narrower MCP operations; others are browser-only and their metadata is still discoverable. The Agent Hub derives availability and counts from the actual registry rather than promoting every browser control as executable. Use the [agent roadmap](docs/AGENT_ROADMAP.md) for implementation priorities, coverage gaps and future authenticated hosted access.
+Some browser utilities have one or more narrower MCP operations; others are browser-only and their metadata is still discoverable. Each tool page now explains its actual mapped or related MCP operations and links to their schema/example in the Agent Hub; browser-only pages explicitly say no operation is mapped. Following a link does not execute the operation. The Agent Hub derives availability and counts from the actual registry rather than promoting every browser control as executable. Use the [agent roadmap](docs/AGENT_ROADMAP.md) for implementation priorities, coverage gaps and future authenticated hosted access.
 
 ### Scripts
 

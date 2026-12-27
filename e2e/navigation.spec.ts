@@ -137,6 +137,16 @@ test("cross-route hash links land on the named guide section", async ({ page }) 
 test.describe("mobile surfaces", () => {
   test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
 
+  test("tool MCP links retain 44px minimum touch targets", async ({ page }) => {
+    await openTool(page, "json-formatter");
+    const agent = page.getByRole("region", { name: "Use with an AI agent" });
+    for (const name of ["json_format", "json_validate", "Connect your agent"]) {
+      const box = await agent.getByRole("link", { name, exact: true }).boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+    }
+  });
+
   test("every surface avoids page-level horizontal scroll", async ({ page }) => {
     for (const path of ["/", "/agents", "/tools", "/usage", "/tool/json-formatter"]) {
       await page.goto(path);
@@ -150,4 +160,22 @@ test.describe("mobile surfaces", () => {
       expect(overflow, path).toBeLessThanOrEqual(0);
     }
   });
+});
+
+test("browser tools show mapped or related MCP operations without claiming execution", async ({ page }) => {
+  await openTool(page, "json-formatter");
+  const agent = page.getByRole("region", { name: "Use with an AI agent" });
+  await expect(agent.getByRole("link", { name: "json_format", exact: true })).toBeVisible();
+  await expect(agent.getByRole("link", { name: "json_validate", exact: true })).toBeVisible();
+  await agent.getByRole("link", { name: "json_validate", exact: true }).click();
+  await expect(page).toHaveURL(/\/agents\?mode=callable&q=json_validate#catalog$/);
+  await expect(page.getByText("json_validate", { exact: true })).toBeVisible();
+
+  await openTool(page, "yaml-formatter");
+  await expect(agent.getByRole("link", { name: "yaml_to_json", exact: true })).toBeVisible();
+  await expect(agent.getByText("Related operation", { exact: true })).toBeVisible();
+
+  await openTool(page, "xml-formatter");
+  await expect(agent.getByText("No MCP operation is currently mapped to this utility.", { exact: false })).toBeVisible();
+  await expect(agent.getByRole("link", { name: "Connect your agent" })).toBeVisible();
 });
