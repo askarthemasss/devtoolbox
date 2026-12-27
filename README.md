@@ -397,6 +397,7 @@ Tool components only render their controls and output. `src/pages/ToolPage.tsx` 
 - CI requires a successful production dependency audit with no high/critical findings.
 - Browser CSV exports default to spreadsheet-safe mode (formula-like headers and cells are prefixed with an apostrophe); choose raw only for trusted exact-text exports. Both browser and MCP CSV imports reject duplicate or blank header names.
 - UTF-8 text encoders preserve intentional leading BOM characters; malformed byte sequences are rejected. IP/CIDR tools handle bare addresses, not scoped IPv6 socket addresses (remove the zone deliberately before using them).
+- MCP tool-call and catalog-read result payloads are capped at 384 KiB of serialized UTF-8 JSON, including both text and structured tool representations and JSON escaping (excluding transport/JSON-RPC framing). Oversized results return a clear limit error without truncating data; narrow the request.
 - Secret scanning and redaction are heuristic, including quoted configuration assignments. They can miss unfamiliar patterns; never rely on an automated redaction as authorization to share sensitive data.
 - See [MCP semantics and limits](docs/MCP.md#limits-and-semantics) and [open GitHub issues](https://github.com/askarthemasss/devtoolbox/issues) for current known limitations.
 

@@ -8,7 +8,7 @@ import { agentCapabilities } from "../src/data/agent-capabilities.ts";
 import { catalogResources, readCatalog } from "./catalog.ts";
 import { callOperation } from "./operations.ts";
 import { getPrompt, promptCatalog } from "./prompts.ts";
-import { MAX_TOOL_RESULT_BYTES, sizeInBytes } from "./validation.ts";
+import { formatCatalogResult, formatToolResult } from "./result.ts";
 import { callSocialTool, socialToolDefinitions, socialToolNames } from "./social.ts";
 
 const info = { name:"aitoolbox", title:"AIToolbox", version:"0.2.0" };
@@ -37,18 +37,11 @@ export function createMcpServer() {
     ],
   }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
-    if (socialToolNames.has(request.params.name)) {
-      let social = await callSocialTool(request.params.name, request.params.arguments ?? {});
-      let text = JSON.stringify(social);
-      if (2 * sizeInBytes(text) > MAX_TOOL_RESULT_BYTES) {
-        social = {ok:false,error:{code:"LIMIT",message:"Social result exceeds MCP output limit."}};
-        text = JSON.stringify(social);
-      }
-      return { content:[{type:"text",text}], structuredContent:social as unknown as Record<string,unknown>, isError:!social.ok };
-    }
-    const response = callOperation(request.params.name,request.params.arguments ?? {});
-    const formatted = JSON.stringify(response);
-    return { content:[{type:"text",text:formatted}], structuredContent:response, isError:!response.ok };
+    const args=request.params.arguments ?? {};
+    const response=socialToolNames.has(request.params.name)
+      ? await callSocialTool(request.params.name,args)
+      : callOperation(request.params.name,args);
+    return formatToolResult(response);
   });
   server.setRequestHandler(ListResourcesRequestSchema, (request) => {
     const cursor = request.params?.cursor;
@@ -63,9 +56,7 @@ export function createMcpServer() {
     const uri = request.params.uri;
     const data = readCatalog(uri);
     if (data === undefined) throw new McpError(ErrorCode.InvalidParams,"Unknown AIToolbox catalog URI.");
-    const text = JSON.stringify(data);
-    if (sizeInBytes(text) > MAX_TOOL_RESULT_BYTES) throw new McpError(ErrorCode.InvalidRequest,"Resource exceeds output limit. Use search_catalog and individual resources.");
-    return {contents:[{uri,mimeType:"application/json",text}]};
+    return formatCatalogResult(uri,data);
   });
   server.setRequestHandler(ListPromptsRequestSchema, () => ({prompts:promptCatalog}));
   server.setRequestHandler(GetPromptRequestSchema, (request) => {
