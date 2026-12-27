@@ -60,7 +60,13 @@ export function parseJsonPath(path: string): JsonPathSegment[] {
                 "\\": "\\",
                 "/": "/",
               };
-              key += escapes[escaped] ?? escaped ?? "";
+              if (escaped === quote) {
+                key += quote;
+              } else if (escaped !== undefined && Object.hasOwn(escapes, escaped)) {
+                key += escapes[escaped];
+              } else {
+                throw new Error("Invalid escape in quoted key");
+              }
               index += 2;
             }
           } else if (current === quote) {
@@ -68,6 +74,7 @@ export function parseJsonPath(path: string): JsonPathSegment[] {
             index += 1;
             break;
           } else {
+            if (current.charCodeAt(0) < 0x20) throw new Error("Unescaped control character in quoted key");
             key += current;
             index += 1;
           }

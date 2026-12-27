@@ -16,6 +16,16 @@ describe("parseJsonPath", () => {
     expect(parseJsonPath("$")).toEqual([]);
   });
 
+  it("validates escapes instead of selecting a different property", () => {
+    expect(() => parseJsonPath(String.raw`$["a\q"]`)).toThrow("Invalid escape");
+    expect(() => evaluateJsonPath({ aq: "wrong" }, String.raw`$["a\q"]`)).toThrow();
+    expect(() => parseJsonPath('$["a\nb"]')).toThrow("Unescaped control character");
+    expect(parseJsonPath(String.raw`$["a\u002eb"]`)).toEqual(["a.b"]);
+    expect(parseJsonPath(String.raw`$["a\\b"]`)).toEqual(["a\\b"]);
+    expect(parseJsonPath(String.raw`$["a\"b"]`)).toEqual(['a"b']);
+    expect(parseJsonPath(String.raw`$['a\'b']`)).toEqual(["a'b"]);
+  });
+
   it("rejects malformed paths", () => {
     for (const path of ["$.users[", "$['unterminated]", "$[]", "$..users", "$.users."]) {
       expect(() => parseJsonPath(path)).toThrow();
