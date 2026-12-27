@@ -60,6 +60,28 @@ Real browser screenshots of the Agent Hub and browser workbench (catalog counts 
 - **Accessible UI** — labelled controls, keyboard navigation, visible focus states and responsive layouts.
 - **Easy to extend** — add a catalogue entry plus one component file; the registry discovers it automatically.
 
+## Architecture at a glance
+
+```mermaid
+flowchart TB
+  Source["TypeScript catalog and React sources"] --> Build["Vite + static SEO generator"]
+  Build --> Pages["Cloudflare Pages · public static site"]
+  Pages --> Browser["Browser workbench · React + lazy tools"]
+  Browser --> Web["Browser APIs · local storage"]
+  Source --> Manifest["Shared capability manifest"]
+  Manifest --> Browser
+  Manifest --> MCP["Local MCP SDK server · Node.js"]
+  Agent["AI agent / MCP host"] -->|"stdio or loopback HTTP"| MCP
+  MCP --> Ops["Bounded deterministic tools · local"]
+  MCP --> Resources["Resource / prompt catalog"]
+  MCP -.->|"opt-in only"| Social["Monid free-contract checks · local key"]
+  Local["Local Social preview · loopback only"] -.-> Social
+  Social --> Provider["Monid API"]
+  CI["GitHub Actions · build, tests, security and a11y"] --> Build
+```
+
+**Trust boundaries:** the public static app never hosts a tool-execution API. The AI host chooses what context it sends to its model; local MCP performs deterministic operations in a separate process. Only the explicit opt-in Social runner can send approved queries to Monid, after checking the free contract. No hosted database or telemetry.
+
 ## Tech stack
 
 | Layer | Technology |
