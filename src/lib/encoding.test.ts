@@ -27,6 +27,18 @@ describe("base64", () => {
     expect(decodeBase64("SGVsbG8s\nIFdvcmxkIQ==")).toBe("Hello, World!");
   });
 
+  it("accepts canonical padded and unpadded encodings", () => {
+    expect(decodeBase64("Zg==")).toBe("f");
+    expect(decodeBase64("Zg")).toBe("f");
+    expect(decodeBase64("Zm8")).toBe("fo");
+  });
+
+  it("rejects nonzero pad bits and malformed padding", () => {
+    for (const value of ["Zh==", "Zh", "Zm9=", "Zm9", "Zg=", "Zg==="]) {
+      expect(() => decodeBase64(value)).toThrow();
+    }
+  });
+
   it("rejects invalid input", () => {
     expect(() => decodeBase64("not base64!")).toThrow();
     expect(() => decodeBase64("A")).toThrow();
@@ -42,6 +54,21 @@ describe("base32", () => {
   it("round-trips unicode text", () => {
     const source = "Hello, 世界! 😀";
     expect(decodeBase32(encodeBase32(source))).toBe(source);
+  });
+
+  it("accepts RFC 4648 encodings with or without padding and wrapped lowercase text", () => {
+    for (const source of ["", "f", "fo", "foo", "foob", "fooba", "foobar"]) {
+      const encoded = encodeBase32(source);
+      expect(decodeBase32(encoded)).toBe(source);
+      expect(decodeBase32(encoded.replace(/=+$/, "").toLowerCase())).toBe(source);
+    }
+    expect(decodeBase32("my\n======")).toBe("f");
+  });
+
+  it("rejects nonzero unused bits and malformed padding", () => {
+    for (const value of ["MY=", "MY=======", "MZ======", "MZ", "========", "MZXW6YTB="]) {
+      expect(() => decodeBase32(value)).toThrow();
+    }
   });
 
   it("rejects invalid characters and lengths", () => {
