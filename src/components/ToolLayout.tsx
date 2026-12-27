@@ -69,7 +69,7 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({ tool, children }) => {
                 {capabilities.map((capability) => (
                   <li key={capability.name} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
                     <Link to={`/agents?mode=callable&q=${encodeURIComponent(capability.name)}#catalog`}
-                      className="break-all font-mono text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      className="touch-target inline-flex items-center break-all font-mono text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       {capability.name}
                     </Link>
                     <span className="text-xs text-muted-foreground">
@@ -84,7 +84,7 @@ const ToolLayout: React.FC<ToolLayoutProps> = ({ tool, children }) => {
               No MCP operation is currently mapped to this utility. Its browser tool remains available.
             </p>
           )}
-          <Link to="/agents#connect" className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link to="/agents#connect" className="touch-target mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Connect your agent <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </section>

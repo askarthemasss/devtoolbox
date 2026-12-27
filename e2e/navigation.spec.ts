@@ -137,6 +137,16 @@ test("cross-route hash links land on the named guide section", async ({ page }) 
 test.describe("mobile surfaces", () => {
   test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
 
+  test("tool MCP links retain 44px minimum touch targets", async ({ page }) => {
+    await openTool(page, "json-formatter");
+    const agent = page.getByRole("region", { name: "Use with an AI agent" });
+    for (const name of ["json_format", "json_validate", "Connect your agent"]) {
+      const box = await agent.getByRole("link", { name, exact: true }).boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+    }
+  });
+
   test("every surface avoids page-level horizontal scroll", async ({ page }) => {
     for (const path of ["/", "/agents", "/tools", "/usage", "/tool/json-formatter"]) {
       await page.goto(path);
