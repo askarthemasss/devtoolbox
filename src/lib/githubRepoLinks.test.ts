@@ -8,11 +8,18 @@ describe("parseGitHubRepo", () => {
     expect(parseGitHubRepo("https://github.com/facebook/react.git")).toEqual({ owner: "facebook", repo: "react" });
     expect(parseGitHubRepo("git@github.com:facebook/react.git")).toEqual({ owner: "facebook", repo: "react" });
     expect(parseGitHubRepo("facebook/react")).toEqual({ owner: "facebook", repo: "react" });
+    expect(parseGitHubRepo("https://www.github.com/facebook/react/issues/12#comment")).toEqual({ owner: "facebook", repo: "react" });
+    expect(parseGitHubRepo("github.com/example/.github")).toEqual({ owner: "example", repo: ".github" });
     expect(parseGitHubRepo("  https://github.com/vercel/next.js?tab=readme  ")).toEqual({ owner: "vercel", repo: "next.js" });
   });
 
   it("rejects empty, partial and non-GitHub input", () => {
-    for (const value of ["", "  ", "facebook", "https://github.com/facebook", "https://example.com/facebook/react", "not a repo"]) {
+    for (const value of ["", "  ", "facebook", "https://github.com/facebook", "https://example.com/facebook/react", "not a repo",
+      "https://localhost/project", "https://github.com/alice/..", "alice/.git", "alice/.",
+      "https://github.com/alice?repo/foo", "https://github.com/alice#repo/foo",
+      "https://github.com/alice//repo", "https://github.com//repo", "alice/repo/extra",
+      "git@github.com:alice/..", "https://github.com.evil.example/alice/repo",
+    ]) {
       expect(parseGitHubRepo(value)).toBeNull();
     }
   });
