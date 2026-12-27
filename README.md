@@ -301,7 +301,7 @@ Tool components only render their controls and output. `src/pages/ToolPage.tsx` 
 - [CSS Minifier](https://devtoolbox-hub.pages.dev/tool/css-minifier) — Minify CSS stylesheets
 - [CSS Units Converter](https://devtoolbox-hub.pages.dev/tool/css-units) — Convert between CSS units
 - [CSS Specificity Calculator](https://devtoolbox-hub.pages.dev/tool/css-specificity) — Calculate CSS selector specificity
-- [Color Contrast Checker](https://devtoolbox-hub.pages.dev/tool/color-contrast) — Check WCAG color contrast ratios
+- [Color Contrast Checker](https://devtoolbox-hub.pages.dev/tool/color-contrast) — Check WCAG color contrast ratios for opaque colors
 - [CSS Clip Path Generator](https://devtoolbox-hub.pages.dev/tool/css-clip-path) — Generate CSS clip-path shapes
 - [Tailwind Class Converter](https://devtoolbox-hub.pages.dev/tool/tailwind-converter) — Convert CSS to Tailwind classes and vice versa
 

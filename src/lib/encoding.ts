@@ -30,7 +30,11 @@ export function decodeBase64(encoded: string): string {
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized) || normalized.length % 4 === 1) {
     throw new Error("Invalid Base64 input");
   }
-  return decodeUtf8Text(binaryToBytes(atob(normalized)));
+  const binary = atob(normalized);
+  if (btoa(binary).replace(/=+$/, "") !== normalized.replace(/=+$/, "")) {
+    throw new Error("Invalid Base64 input");
+  }
+  return decodeUtf8Text(binaryToBytes(binary));
 }
 
 export function encodeBase32(text: string): string {
@@ -48,11 +52,15 @@ export function encodeBase32(text: string): string {
 }
 
 export function decodeBase32(encoded: string): string {
-  const normalized = encoded.replace(/\s+/g, "").replace(/=+$/, "").toUpperCase();
-  if (!/^[A-Z2-7]*$/.test(normalized)) {
+  const clean = encoded.replace(/\s+/g, "");
+  const unpadded = clean.replace(/=+$/, "");
+  if (!/^[A-Za-z2-7]*$/.test(unpadded)) {
     throw new Error("Invalid Base32 input");
   }
-  if ([1, 3, 6].includes(normalized.length % 8)) {
+  const normalized = unpadded.toUpperCase();
+  const padding = clean.length - normalized.length;
+  const remainder = normalized.length % 8;
+  if ([1, 3, 6].includes(remainder) || (padding !== 0 && (remainder === 0 || padding !== 8 - remainder))) {
     throw new Error("Invalid Base32 length");
   }
 
@@ -64,6 +72,9 @@ export function decodeBase32(encoded: string): string {
   const bytes = new Uint8Array(Math.floor(bits.length / 8));
   for (let index = 0; index < bytes.length; index += 1) {
     bytes[index] = Number.parseInt(bits.slice(index * 8, index * 8 + 8), 2);
+  }
+  if (bits.slice(bytes.length * 8).includes("1")) {
+    throw new Error("Invalid Base32 input");
   }
   return decodeUtf8Text(bytes);
 }
