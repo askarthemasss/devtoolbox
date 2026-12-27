@@ -62,7 +62,7 @@ export function parseJsonPath(path: string): JsonPathSegment[] {
               };
               if (escaped === quote) {
                 key += quote;
-              } else if (escaped !== undefined && Object.hasOwn(escapes, escaped)) {
+              } else if (escaped !== undefined && Object.prototype.hasOwnProperty.call(escapes, escaped)) {
                 key += escapes[escaped];
               } else {
                 throw new Error("Invalid escape in quoted key");
