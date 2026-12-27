@@ -252,7 +252,7 @@ Tool components only render their controls and output. `src/pages/ToolPage.tsx` 
 - [JSON ↔ CSV](https://devtoolbox-hub.pages.dev/tool/json-csv) — Convert between JSON and CSV
 - [JSON ↔ XML](https://devtoolbox-hub.pages.dev/tool/json-xml) — Convert between JSON and XML
 - [Hex ↔ RGB Color](https://devtoolbox-hub.pages.dev/tool/hex-rgb) — Convert hex colors to RGB and back
-- [Unix Timestamp ↔ Date](https://devtoolbox-hub.pages.dev/tool/unix-timestamp) — Convert Unix timestamps to dates and back
+- [Unix Timestamp ↔ Date](https://devtoolbox-hub.pages.dev/tool/unix-timestamp) — Convert Unix timestamps to local and UTC dates using explicit seconds or milliseconds (Auto is a magnitude heuristic)
 - [Number Base Converter](https://devtoolbox-hub.pages.dev/tool/number-base) — Convert between binary, octal, decimal, hex
 - [Markdown ↔ HTML](https://devtoolbox-hub.pages.dev/tool/markdown-html) — Convert Markdown to HTML and back
 - [PX ↔ REM Converter](https://devtoolbox-hub.pages.dev/tool/px-rem) — Convert between pixels and rem units
