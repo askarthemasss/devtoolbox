@@ -384,7 +384,7 @@ Tool components only render their controls and output. `src/pages/ToolPage.tsx` 
 - [Regex Tester](https://devtoolbox-hub.pages.dev/tool/regex-tester) — Test regular expressions
 - [Cron Schedule Viewer](https://devtoolbox-hub.pages.dev/tool/cron-viewer) — Visualize cron schedules
 - [Chmod Calculator](https://devtoolbox-hub.pages.dev/tool/chmod-calc) — Calculate file permissions
-- [JSON Path Evaluator](https://devtoolbox-hub.pages.dev/tool/jsonpath) — Evaluate JSONPath expressions
+- [JSON Path Evaluator](https://devtoolbox-hub.pages.dev/tool/jsonpath) — Evaluate direct dot/bracket paths, with validated quoted-key escapes and separate empty-string/missing-value states
 - [Regex Explainer](https://devtoolbox-hub.pages.dev/tool/regex-explainer) — Explain regex patterns in plain English
 
 </details>

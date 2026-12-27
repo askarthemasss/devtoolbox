@@ -200,6 +200,23 @@ test.describe("numeric and calculation tools", () => {
     await expect(page.getByText("rem", { exact: true }).locator("..")).toContainText("—");
   });
 
+  test("JSON Path rejects invalid escapes and distinguishes empty strings from missing keys", async ({ page }) => {
+    await openTool(page, "jsonpath");
+    await page.getByLabel("JSON input").fill('{"aq":"wrong","empty":"","zero":0,"no":false}');
+    const path = page.getByLabel("JSONPath expression");
+    await path.fill(String.raw`$["a\q"]`);
+    await expect(page.getByRole("alert")).toContainText("Invalid escape in quoted key");
+    await expect(page.getByText("Result unavailable while the input is invalid.")).toBeVisible();
+    await path.fill("$.empty");
+    await expect(page.getByText('"" (empty string)', { exact: true })).toBeVisible();
+    await path.fill("$.missing");
+    await expect(page.getByText("No value matches this path.", { exact: true })).toBeVisible();
+    await path.fill("$.zero");
+    await expect(page.locator("[aria-live=polite]").filter({ hasText: /^0$/ })).toBeVisible();
+    await path.fill("$.no");
+    await expect(page.locator("[aria-live=polite]").filter({ hasText: /^false$/ })).toBeVisible();
+  });
+
   test("timestamp tools seed local datetime values", async ({ page }) => {
     await openTool(page, "timestamp-diff");
 

@@ -17,7 +17,13 @@ const JsonPathTool = () => {
   let error = "";
 
   try {
-    output = formatJsonPathResult(evaluateJsonPath(parseSafeJson(json), path));
+    const match = evaluateJsonPath(parseSafeJson(json), path);
+    output =
+      match === undefined
+        ? "No value matches this path."
+        : match === ""
+          ? '"" (empty string)'
+          : formatJsonPathResult(match);
   } catch (caught) {
     error = `Invalid JSON or path: ${
       caught instanceof Error ? caught.message : "the expression could not be evaluated"
@@ -66,7 +72,7 @@ const JsonPathTool = () => {
         aria-live="polite"
         className="max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-secondary p-3 font-mono text-sm text-foreground"
       >
-        {error ? "Result unavailable while the input is invalid." : output || "No value matches this path."}
+        {error ? "Result unavailable while the input is invalid." : output}
       </div>
     </div>
   );
