@@ -11,12 +11,13 @@ function setMeta(selector: string, content: string) {
  * Static, per-route copies of these tags are generated at build time by
  * scripts/generate-seo.mjs so crawlers and social scrapers see them too.
  */
-export function useSEO(title: string, description: string, path?: string) {
+export function useSEO(title: string, description: string, path?: string, index = true) {
   useEffect(() => {
     const canonicalPath = path ?? window.location.pathname;
     const url = `${SITE_URL}${canonicalPath === "/" ? "/" : canonicalPath.replace(/\/+$/, "")}`;
     const previous = {
       title: document.title,
+      robots: document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content ?? "",
       description: document.head.querySelector<HTMLMetaElement>('meta[name="description"]')?.content ?? "",
       canonical: document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href ?? "",
       ogTitle: document.head.querySelector<HTMLMetaElement>('meta[property="og:title"]')?.content ?? "",
@@ -28,6 +29,7 @@ export function useSEO(title: string, description: string, path?: string) {
     };
 
     document.title = title;
+    setMeta('meta[name="robots"]', index ? "index, follow" : "noindex, follow");
     setMeta('meta[name="description"]', description);
     setMeta('meta[property="og:title"]', title);
     setMeta('meta[property="og:description"]', description);
@@ -40,6 +42,7 @@ export function useSEO(title: string, description: string, path?: string) {
 
     return () => {
       document.title = previous.title;
+      setMeta('meta[name="robots"]', previous.robots);
       setMeta('meta[name="description"]', previous.description);
       setMeta('meta[property="og:title"]', previous.ogTitle);
       setMeta('meta[property="og:description"]', previous.ogDescription);
@@ -48,5 +51,5 @@ export function useSEO(title: string, description: string, path?: string) {
       setMeta('meta[name="twitter:description"]', previous.twitterDescription);
       if (canonical) canonical.href = previous.canonical;
     };
-  }, [title, description, path]);
+  }, [title, description, path, index]);
 }

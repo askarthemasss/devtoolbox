@@ -10,7 +10,6 @@ const siteUrl = (
   fileEnv.VITE_SITE_URL ||
   "https://devtoolbox-hub.pages.dev"
 ).replace(/\/+$/, "");
-const today = new Date().toISOString().slice(0, 10);
 
 const source = await fs.readFile(path.join(root, "src/data/tools.ts"), "utf8");
 const toolPattern =
@@ -182,7 +181,7 @@ await writeStaticRoute(
 
 const socialTitle = "Social Data — Reddit, TikTok, YouTube — AIToolbox";
 const socialDescription =
-  "Search Reddit, TikTok and YouTube, read comments and transcripts, and check creator profiles through Monid's Free Social API: 17 free endpoints, 50 calls/hour, 200/day, plus MCP tools.";
+  "Explore Reddit, TikTok and YouTube request examples, comments, transcripts and creator profiles. The hosted page is a catalogue; use the optional local MCP runner for live requests.";
 await writeStaticRoute(
   "social",
   withMetadata(homeHtml, {
@@ -244,17 +243,17 @@ for (const tool of tools) {
 }
 
 const urls = [
-  `<url><loc>${siteUrl}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
-  `<url><loc>${siteUrl}/agents</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`,
-  `<url><loc>${siteUrl}/tools</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`,
-  `<url><loc>${siteUrl}/skills</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
-  `<url><loc>${siteUrl}/social</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
-  `<url><loc>${siteUrl}/security</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
-  `<url><loc>${siteUrl}/resources</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
-  `<url><loc>${siteUrl}/usage</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>`,
+  `<url><loc>${siteUrl}/</loc></url>`,
+  `<url><loc>${siteUrl}/agents</loc></url>`,
+  `<url><loc>${siteUrl}/tools</loc></url>`,
+  `<url><loc>${siteUrl}/skills</loc></url>`,
+  `<url><loc>${siteUrl}/social</loc></url>`,
+  `<url><loc>${siteUrl}/security</loc></url>`,
+  `<url><loc>${siteUrl}/resources</loc></url>`,
+  `<url><loc>${siteUrl}/usage</loc></url>`,
   ...tools.map(
     (tool) =>
-      `<url><loc>${siteUrl}/tool/${tool.id}</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>`
+      `<url><loc>${siteUrl}/tool/${tool.id}</loc></url>`
   ),
 ];
 
@@ -278,7 +277,13 @@ const notFoundHtml = withMetadata(homeHtml, {
     url: `${siteUrl}/404`,
   },
 });
-await fs.writeFile(path.join(distDir, "404.html"), notFoundHtml);
+// 404 responses must not compete with real catalogue pages in search.
+await fs.writeFile(path.join(distDir, "404.html"), replaceMeta(notFoundHtml, "name", "robots", "noindex, follow"));
+
+// Validate initial HTML instead of relying on client rendering to expose ownership.
+if (!homeHtml.includes('name="google-site-verification" content="30SPYX33KBFz1CXcRVEOkPZF4xBklB8NU90uIYIrVEM"')) {
+  throw new Error("Missing Google Search Console ownership metadata");
+}
 
 console.log(
   `SEO: generated metadata for ${tools.length} tools, /agents, /tools, /resources, /skills, /security, /social, /usage, sitemap.xml, robots.txt and 404.html`

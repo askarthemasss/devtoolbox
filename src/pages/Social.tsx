@@ -98,7 +98,7 @@ const RateLimitPopup = ({
 const Social = () => {
   useSEO(
     "Social Data — Reddit, TikTok, YouTube — AIToolbox",
-    "Search Reddit, TikTok and YouTube, read comments and transcripts, and check creator profiles through Monid's Free Social API: 17 free endpoints, 50 calls/hour, 200/day, plus MCP tools for your agent.",
+    "Explore Reddit, TikTok and YouTube request examples, comments, transcripts and creator profiles. The hosted page is a catalogue; use the optional local MCP runner for live requests.",
     "/social",
   );
 

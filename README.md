@@ -384,6 +384,8 @@ Tools process inputs, files and generated secrets with browser APIs (Web Crypto,
 
 ## SEO and deployment
 
+The initial home HTML includes Google Search Console ownership verification for the canonical site. Submit [the sitemap](https://devtoolbox-hub.pages.dev/sitemap.xml) after verification. The sitemap omits guessed modification dates; the 404 document uses `noindex`. Social metadata describes the hosted catalogue, not a publicly hosted runner. Search engines control indexing.
+
 The web app is a static Vite build and deploys to any static host. Hosting it does not expose the local MCP server. `npm run build` also runs `scripts/generate-seo.mjs`, which writes:
 
 - `dist/tool/<id>/index.html` for all 129 tools with their own title, description, canonical URL, Open Graph/Twitter tags and JSON-LD.
