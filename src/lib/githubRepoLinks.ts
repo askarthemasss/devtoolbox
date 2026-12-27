@@ -16,28 +16,29 @@ export interface GitHubRepoLink {
 
 const OWNER_REPO = /^([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)\/([A-Za-z0-9._-]+)$/;
 
+function parseSlug(input: string): GitHubRepo | null {
+  const match = input.match(OWNER_REPO);
+  if (!match) return null;
+  const repo = match[2].replace(/\.git$/, "");
+  if (!repo || repo === "." || repo === "..") return null;
+  return { owner: match[1], repo };
+}
+
 export function parseGitHubRepo(input: string): GitHubRepo | null {
   const value = input.trim();
   if (!value) return null;
 
-  const ssh = value.match(/^git@github\.com:([^/]+)\/(.+?)(?:\.git)?$/i);
-  if (ssh) {
-    const match = `${ssh[1]}/${ssh[2]}`.match(OWNER_REPO);
-    return match ? { owner: match[1], repo: match[2].replace(/\.git$/, "") } : null;
-  }
+  const ssh = value.match(/^git@github\.com:([^/]+)\/([^/]+)$/i);
+  if (ssh) return parseSlug(`${ssh[1]}/${ssh[2]}`);
 
-  const withoutScheme = value.replace(/^https?:\/\//i, "");
-  const path = withoutScheme.replace(/^(?:www\.)?github\.com\//i, "");
-  if (path === withoutScheme && /^[a-z0-9.-]+\.[a-z]{2,}\//i.test(withoutScheme)) {
-    // Some other host — not a GitHub reference.
-    return null;
+  // Only an explicit GitHub host may contain subpaths, query or fragment data.
+  // Match the host before removing query/fragment to avoid treating them as a repo.
+  const github = value.match(/^(?:https?:\/\/)?(?:www\.)?github\.com\/([^?#]*)(?:[?#].*)?$/i);
+  if (github) {
+    const [owner, repo] = github[1].split("/");
+    return owner && repo ? parseSlug(`${owner}/${repo}`) : null;
   }
-
-  const segments = path.split(/[/?#]/).filter(Boolean);
-  if (segments.length < 2) return null;
-  const match = `${segments[0]}/${segments[1]}`.match(OWNER_REPO);
-  if (!match) return null;
-  return { owner: match[1], repo: match[2].replace(/\.git$/, "") };
+  return parseSlug(value);
 }
 
 export function githubRepoLinks({ owner, repo }: GitHubRepo): GitHubRepoLink[] {
