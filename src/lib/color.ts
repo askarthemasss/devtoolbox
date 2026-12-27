@@ -5,8 +5,12 @@ export interface Rgba {
   a: number;
 }
 
+// Match the whole CSS numeric token, rather than accepting a numeric prefix.
+const CSS_NUMBER = /^[+-]?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?%?$/i;
+
 function parseAlpha(value: string): number | null {
   const normalized = value.trim();
+  if (!CSS_NUMBER.test(normalized)) return null;
   const parsed = normalized.endsWith("%")
     ? Number.parseFloat(normalized.slice(0, -1)) / 100
     : Number.parseFloat(normalized);
@@ -16,6 +20,7 @@ function parseAlpha(value: string): number | null {
 
 function parseChannel(value: string): number | null {
   const normalized = value.trim();
+  if (!CSS_NUMBER.test(normalized)) return null;
   if (normalized.endsWith("%")) {
     const percentage = Number.parseFloat(normalized.slice(0, -1));
     if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) return null;
@@ -50,8 +55,20 @@ export function parseColor(input: string): Rgba | null {
 
   const rgb = /^rgba?\(([^)]+)\)$/.exec(value);
   if (rgb) {
-    const parts = rgb[1].split(/[\s,/]+/).filter(Boolean);
-    if (parts.length !== 3 && parts.length !== 4) return null;
+    const body = rgb[1].trim();
+    let parts: string[];
+    if (body.includes(",")) {
+      if (body.includes("/")) return null;
+      parts = body.split(",").map((part) => part.trim());
+      if (parts.length !== 3 && parts.length !== 4) return null;
+      const percentageCount = parts.slice(0, 3).filter((part) => part.endsWith("%")).length;
+      if (percentageCount !== 0 && percentageCount !== 3) return null;
+    } else {
+      const [channels, alpha, ...extra] = body.split("/");
+      parts = channels.trim().split(/\s+/);
+      if (parts.length !== 3 || extra.length !== 0) return null;
+      if (alpha !== undefined) parts.push(alpha.trim());
+    }
     const [r, g, b] = parts.slice(0, 3).map(parseChannel);
     if (r === null || g === null || b === null) return null;
     const a = parts.length === 4 ? parseAlpha(parts[3]) : 1;
@@ -122,7 +139,9 @@ export function relativeLuminance({ r, g, b }: Rgba): number {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-export function contrastRatio(first: Rgba, second: Rgba): number {
+/** Contrast is undefined for translucent colors without a known backdrop. */
+export function contrastRatio(first: Rgba, second: Rgba): number | null {
+  if (first.a !== 1 || second.a !== 1) return null;
   const firstLuminance = relativeLuminance(first);
   const secondLuminance = relativeLuminance(second);
   const lighter = Math.max(firstLuminance, secondLuminance);

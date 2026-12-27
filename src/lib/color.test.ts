@@ -22,10 +22,13 @@ describe("parseColor", () => {
     expect(parseColor("rgb(100%, 0%, 50%)")).toEqual({ r: 255, g: 0, b: 128, a: 1 });
     expect(parseColor("rgba(1, 2, 3, 0.25)")).toEqual({ r: 1, g: 2, b: 3, a: 0.25 });
     expect(parseColor("rgb(0 128 255 / 50%)")).toEqual({ r: 0, g: 128, b: 255, a: 0.5 });
+    expect(parseColor("rgb(1e2 50% 3 / .5)")).toEqual({ r: 100, g: 128, b: 3, a: 0.5 });
   });
 
   it("rejects malformed and out-of-range colors", () => {
-    for (const value of ["", "#12", "#gggggg", "rgb(300, 0, 0)", "rgba(0, 0, 0, 2)", "hsl(0, 100%, 50%)"]) {
+    for (const value of ["", "#12", "#gggggg", "rgb(300, 0, 0)", "rgba(0, 0, 0, 2)", "hsl(0, 100%, 50%)",
+      "rgb(1junk, 2, 3)", "rgb(1,,2,3)", "rgba(1,2,3,0.5oops)", "rgb(10x%,20%,30%)",
+      "rgb(1 2 3 .5)", "rgb(1,2,3 / .5)", "rgb(1 2 3 // .5)", "rgb(1 2 / 3 .5)", "rgb(10%,2,3)"]) {
       expect(parseColor(value)).toBeNull();
     }
   });
@@ -53,6 +56,13 @@ describe("contrastRatio", () => {
     const black = parseColor("#000000");
     expect(white && black ? contrastRatio(white, black) : 0).toBeCloseTo(21);
     expect(white && black ? contrastRatio(white, white) : 0).toBeCloseTo(1);
+  });
+
+  it("does not calculate passing ratios for translucent or transparent colors", () => {
+    const black = { r: 0, g: 0, b: 0, a: 1 };
+    const white = { r: 255, g: 255, b: 255, a: 1 };
+    expect(contrastRatio({ ...white, a: 0 }, black)).toBeNull();
+    expect(contrastRatio(white, { ...black, a: 0.5 })).toBeNull();
   });
 
   it("is symmetric", () => {

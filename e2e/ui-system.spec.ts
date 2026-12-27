@@ -238,6 +238,18 @@ test.describe("copy and validation feedback", () => {
     await expect(background).toHaveAttribute("aria-invalid", "false");
     await expect(page.getByRole("alert")).toContainText("Enter a foreground color");
     await expectNoAccessibilityViolations(page);
+
+    await foreground.fill("rgba(255,255,255,0)");
+    await expect(foreground).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("alert")).toContainText("Enter an opaque foreground color");
+    await expect(page.getByText("PASS", { exact: true })).toHaveCount(0);
+    await foreground.fill("#ffffff");
+    await background.fill("#00000080");
+    await expect(background).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("alert")).toContainText("Enter an opaque background color");
+    await expect(page.getByText("PASS", { exact: true })).toHaveCount(0);
+    await background.fill("#000000");
+    await expect(page.getByText("21.00:1", { exact: true })).toBeVisible();
   });
 });
 

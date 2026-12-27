@@ -16,8 +16,12 @@ const ColorContrastTool = () => {
   const passAALarge = ratio !== null && ratio >= 3;
   const passAAA = ratio !== null && ratio >= 7;
 
-  const fgError = foreground ? "" : "Enter a foreground color, for example #ffffff or rgb(255 255 255).";
-  const bgError = background ? "" : "Enter a background color, for example #000000 or rgb(0 0 0).";
+  const fgError = !foreground
+    ? "Enter a foreground color, for example #ffffff or rgb(255 255 255)."
+    : foreground.a !== 1 ? "Enter an opaque foreground color. Contrast depends on the backdrop of translucent colors." : "";
+  const bgError = !background
+    ? "Enter a background color, for example #000000 or rgb(0 0 0)."
+    : background.a !== 1 ? "Enter an opaque background color. Contrast depends on the backdrop of translucent colors." : "";
 
   const checks = [
     { label: "AA large text (3:1)", pass: passAALarge },
