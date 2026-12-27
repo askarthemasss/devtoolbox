@@ -57,6 +57,7 @@ export function parseIPv6(input: string): bigint | null {
   const lastColon = address.lastIndexOf(":");
   const lastPart = address.slice(lastColon + 1);
   if (lastPart.includes(".")) {
+    if (lastPart !== lastPart.trim()) return null;
     const embedded = parseIPv4(lastPart);
     if (embedded === null) return null;
     address =

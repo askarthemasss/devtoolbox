@@ -36,6 +36,10 @@ describe("IP parsing", () => {
     expect(parseIPv6("2001:db8::1::2")).toBeNull();
     expect(parseIPv6("12345::1")).toBeNull();
     expect(parseIPv6("not-an-ip")).toBeNull();
+    expect(parseIPv6("::ffff: 192.0.2.1")).toBeNull();
+    expect(parseIPv6("[::ffff:192.0.2.1 ]")).toBeNull();
+    expect(parseCidr("::ffff: 192.0.2.1/128")).toBeNull();
+    expect(parseIPv6(" ::ffff:192.0.2.1 ")).toBe(0xffffc0000201n);
   });
 
   it("compresses IPv6 output using the longest zero run", () => {
