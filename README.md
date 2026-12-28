@@ -12,7 +12,7 @@ Connect your agent using Model Context Protocol (MCP), or use the original 129 b
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Node](https://img.shields.io/badge/node-%E2%89%A522.12-339933?logo=node.js&logoColor=white)](.nvmrc)
 
-[**Open the app**](https://devtoolbox-hub.pages.dev) · [**Agent Hub**](https://devtoolbox-hub.pages.dev/agents) · [MCP setup](docs/MCP.md) · [Report a bug](https://github.com/askarthemasss/devtoolbox/issues/new?template=bug_report.yml) · [Request a tool](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml)
+[**Open the app**](https://devtoolbox-hub.pages.dev) · [Vercel mirror](https://devtoolbox-hub.vercel.app) · [**Agent Hub**](https://devtoolbox-hub.pages.dev/agents) · [MCP setup](docs/MCP.md) · [Report a bug](https://github.com/askarthemasss/devtoolbox/issues/new?template=bug_report.yml) · [Request a tool](https://github.com/askarthemasss/devtoolbox/issues/new?template=feature_request.yml)
 
 <img src="public/og-image.png" alt="AIToolbox — tools for people and AI agents" width="100%" />
 
@@ -65,7 +65,9 @@ Real browser screenshots of the Agent Hub and browser workbench (catalog counts 
 ```mermaid
 flowchart TB
   Source["TypeScript catalog and React sources"] --> Build["Vite + static SEO generator"]
-  Build --> Pages["Cloudflare Pages · public static site"]
+  Build --> Pages["Cloudflare Pages · canonical static site"]
+  Build --> Mirror["Vercel · independent static mirror"]
+  Mirror --> Browser
   Pages --> Browser["Browser workbench · React + lazy tools"]
   Browser --> Web["Browser APIs · local storage"]
   Source --> Manifest["Shared capability manifest"]
@@ -96,7 +98,7 @@ flowchart TB
 | Editors & data | `marked`, `turndown`, `yaml`, `papaparse`, `sql-formatter`, `dompurify`, `qrcode` |
 | Testing | [Vitest 5](https://vitest.dev) + Testing Library (jsdom) + [Playwright](https://playwright.dev) browser E2E with axe accessibility checks |
 | Quality | ESLint 9 + TypeScript strict mode |
-| CI/CD | GitHub Actions + Cloudflare Pages (primary; temporary redirects for legacy Vercel hosts) |
+| CI/CD | GitHub Actions + Cloudflare Pages (canonical) + independent Vercel mirror |
 | Fonts | Inter + JetBrains Mono |
 
 The public web app is static: React, local storage and browser APIs. The optional MCP runtime is a separate local process; there is no hosted database or public execution endpoint.
@@ -426,13 +428,13 @@ npm run build
 
 `VITE_SITE_URL` drives canonical links, Open Graph URLs, the sitemap and robots.txt. When unset, the build falls back to `https://devtoolbox-hub.pages.dev`, so canonical URLs stay on the primary domain even on the Vercel alias deployment. On hosts that do not rewrite unknown paths, configure a fallback to `index.html` so client-side routes resolve.
 
-The production site is deployed from `main` to Cloudflare Pages at [devtoolbox-hub.pages.dev](https://devtoolbox-hub.pages.dev). Cloudflare's Git integration builds and publishes the static app, not the local MCP process. The legacy Vercel hosts `devtoolbox-hub.vercel.app` and `dev-essentials-hub.vercel.app` have host-specific temporary (307) redirects configured in [vercel.json](vercel.json) to the primary Cloudflare origin. Live checks on 27 Dec 2026 confirmed HTTP 307 for `/` and `/tool/json-formatter?ref=legacy-verify` on both exact legacy hosts, preserving the nested path and query. These are representative checks rather than an exhaustive test of every path. Other preview hosts are not redirected. No paid bulk redirect service is required.
+The production site is deployed from `main` to Cloudflare Pages at [devtoolbox-hub.pages.dev](https://devtoolbox-hub.pages.dev). Cloudflare's Git integration builds and publishes the static app, not the local MCP process. [devtoolbox-hub.vercel.app](https://devtoolbox-hub.vercel.app) and [dev-essentials-hub.vercel.app](https://dev-essentials-hub.vercel.app) are configured as independent static mirrors: [vercel.json](vercel.json) no longer redirects those hosts to Cloudflare. Independence takes effect after the free Git-connected production deployment succeeds; verify direct HTTP 200 at the homepage and representative nested tool pages with their JS/CSS. Canonical metadata, robots.txt and sitemap.xml continue to prefer Cloudflare Pages. Do not upgrade the hosting plan or manually redeploy to bypass free-tier quotas.
 
 ### Configured GitHub Actions
 
 - [CI (`.github/workflows/ci.yml`)](.github/workflows/ci.yml): runs on pull requests and pushes to `main`; the `verify` job uses the pinned Node version, `npm ci`, a blocking production high/critical dependency audit, ESLint, design contract, app/MCP/E2E typechecks, MCP SDK integration and Vitest tests, static SEO build, and Chromium Playwright end-to-end tests. Failed runs upload the Playwright report for seven days.
 - Superseded PR runs cancel automatically; each merged main revision can finish. Action permissions are read-only. [Dependabot](.github/dependabot.yml) proposes bounded weekly dependency updates; routine major upgrades are ignored, not security fixes. Review actual [Actions results](https://github.com/askarthemasss/devtoolbox/actions) and the exact latest Codex PR review before merging.
-- Cloudflare Pages deployment is handled by the hosting integration, not a GitHub Actions deploy job. Public hosting never exposes an MCP endpoint.
+- Cloudflare Pages and Vercel static deployments are handled by their existing Git integrations, not a GitHub Actions deploy job. Public hosting never exposes an MCP endpoint.
 
 ## Contributing
 
