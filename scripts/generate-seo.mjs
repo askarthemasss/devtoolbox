@@ -39,7 +39,7 @@ const escapeHtml = (value) =>
 const replaceMeta = (html, attribute, key, value) =>
   html.replace(
     new RegExp(`<meta ${attribute}="${key}" content="[^"]*"\\s*\\/?>`),
-    `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`
+    () => `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`
   );
 
 const pages = [
@@ -63,11 +63,11 @@ function withMetadata(html, { title, description, url }) {
   const route = url.slice(siteUrl.length) || "/";
   const jsonLd = structuredData(siteUrl, route, title, description);
   let output = html
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtml(title)}</title>`)
     .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${url}" />`)
     .replace(
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script type="application/ld+json">${JSON.stringify(jsonLd, null, 2).replace(/</g, "\\u003c")}</script>`
+      () => `<script type="application/ld+json">${JSON.stringify(jsonLd, null, 2).replace(/</g, "\\u003c")}</script>`
     );
 
   output = replaceMeta(output, "name", "description", description);
@@ -81,6 +81,9 @@ function withMetadata(html, { title, description, url }) {
   output = output.replace(/<noscript>[\s\S]*?<\/noscript>/, () => fallback(route, title, description));
   assert(output.includes(`<h1>${escapeHtml(title)}</h1>`), `Missing route fallback: ${route}`);
   assert(output.includes(`href="${url}"`), `Missing canonical: ${route}`);
+  const schemaMatch = output.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert(schemaMatch, `Missing structured data: ${route}`);
+  assert.deepEqual(JSON.parse(schemaMatch[1]), jsonLd, `Structured data mismatch: ${route}`);
   return output;
 }
 
@@ -107,7 +110,6 @@ const agentTitle = "Agent Hub — Local MCP Tools & Resources — AIToolbox";
 const agentDescription = "Connect an AI agent to deterministic tools and discover the AIToolbox browser, resource, skill and security catalogs through a local Model Context Protocol server.";
 await writeStaticRoute("agents", withMetadata(homeHtml, {
   title: agentTitle, description: agentDescription, url: `${siteUrl}/agents`,
-
 }));
 
 const toolsTitle = `All ${tools.length} Developer Tools — AIToolbox`;
@@ -118,7 +120,6 @@ await writeStaticRoute(
     title: toolsTitle,
     description: toolsDescription,
     url: `${siteUrl}/tools`,
-
   })
 );
 
@@ -131,7 +132,6 @@ await writeStaticRoute(
     title: resourcesTitle,
     description: resourcesDescription,
     url: `${siteUrl}/resources`,
-
   })
 );
 
@@ -144,7 +144,6 @@ await writeStaticRoute(
     title: skillsTitle,
     description: skillsDescription,
     url: `${siteUrl}/skills`,
-
   })
 );
 
@@ -157,7 +156,6 @@ await writeStaticRoute(
     title: securityTitle,
     description: securityDescription,
     url: `${siteUrl}/security`,
-
   })
 );
 
@@ -170,7 +168,6 @@ await writeStaticRoute(
     title: socialTitle,
     description: socialDescription,
     url: `${siteUrl}/social`,
-
   })
 );
 
@@ -182,7 +179,6 @@ await writeStaticRoute(
     title: usageTitle,
     description: usageDescription,
     url: `${siteUrl}/usage`,
-
   })
 );
 
@@ -228,7 +224,6 @@ const notFoundHtml = withMetadata(homeHtml, {
   title: "Page not found — AIToolbox",
   description: `The page you requested does not exist. Browse ${tools.length} free browser-based developer tools.`,
   url: `${siteUrl}/404`,
-
 });
 // 404 responses must not compete with real catalogue pages in search.
 await fs.writeFile(path.join(distDir, "404.html"), replaceMeta(notFoundHtml, "name", "robots", "noindex, follow"));
