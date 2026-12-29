@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { SITE_URL } from "@/lib/site";
+import { structuredData } from "@/lib/search-schema.mjs";
 
 function setMeta(selector: string, content: string) {
   const el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -15,6 +16,8 @@ export function useSEO(title: string, description: string, path?: string, index 
   useEffect(() => {
     const canonicalPath = path ?? window.location.pathname;
     const url = `${SITE_URL}${canonicalPath === "/" ? "/" : canonicalPath.replace(/\/+$/, "")}`;
+    const schema = document.head.querySelector<HTMLScriptElement>('script[type="application/ld+json"]');
+    const previousSchema = schema?.textContent ?? "";
     const previous = {
       title: document.title,
       robots: document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content ?? "",
@@ -39,6 +42,7 @@ export function useSEO(title: string, description: string, path?: string, index 
 
     const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical) canonical.href = url;
+    if (schema) schema.textContent = JSON.stringify(structuredData(SITE_URL, url.slice(SITE_URL.length), title, description, index));
 
     return () => {
       document.title = previous.title;
@@ -50,6 +54,7 @@ export function useSEO(title: string, description: string, path?: string, index 
       setMeta('meta[name="twitter:title"]', previous.twitterTitle);
       setMeta('meta[name="twitter:description"]', previous.twitterDescription);
       if (canonical) canonical.href = previous.canonical;
+      if (schema) schema.textContent = previousSchema;
     };
   }, [title, description, path, index]);
 }

@@ -1,6 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { loadEnv } from "vite";
+import assert from "node:assert/strict";
+import { structuredData } from "../src/lib/search-schema.mjs";
 
 const root = process.cwd();
 const distDir = path.join(root, "dist");
@@ -40,13 +42,32 @@ const replaceMeta = (html, attribute, key, value) =>
     `<meta ${attribute}="${key}" content="${escapeHtml(value)}" />`
   );
 
-function withMetadata(html, { title, description, url, jsonLd }) {
+const pages = [
+  ["/", "Home"], ["/agents", "Agent Hub"], ["/tools", "All developer tools"], ["/resources", "Developer resources"], ["/skills", "Agent skills"], ["/security", "Security tools"], ["/social", "Social data"], ["/usage", "Usage and privacy"],
+];
+const linkList = (links) => `<ul>${links.map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join("")}</ul>`;
+function fallback(route, title, description) {
+  const tool = tools.find((item) => route === `/tool/${item.id}`);
+  const related = tool
+    ? tools.filter((item) => item.category === tool.category && item.id !== tool.id).slice(0, 5)
+    : route === "/tools" ? tools : [];
+  return `<noscript><main style="max-width:48rem;margin:3rem auto;padding:0 1rem;font-family:system-ui;color:CanvasText;background:Canvas">
+  <h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>
+  <p>Interactive tools require JavaScript. Browser tools process data locally; the optional MCP server runs on your machine.</p>
+  ${related.length ? `<h2>${tool ? "Related tools" : "Tool directory"}</h2>${linkList(related.map((item) => [`/tool/${item.id}`, item.name]))}` : ""}
+  <nav aria-label="AIToolbox pages"><h2>Explore AIToolbox</h2>${linkList(pages.filter(([href]) => href !== route))}</nav>
+  </main></noscript>`;
+}
+
+function withMetadata(html, { title, description, url }) {
+  const route = url.slice(siteUrl.length) || "/";
+  const jsonLd = structuredData(siteUrl, route, title, description);
   let output = html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
     .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${url}" />`)
     .replace(
       /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-      `<script type="application/ld+json">${JSON.stringify(jsonLd, null, 2)}</script>`
+      `<script type="application/ld+json">${JSON.stringify(jsonLd, null, 2).replace(/</g, "\\u003c")}</script>`
     );
 
   output = replaceMeta(output, "name", "description", description);
@@ -57,6 +78,9 @@ function withMetadata(html, { title, description, url, jsonLd }) {
   output = replaceMeta(output, "name", "twitter:title", title);
   output = replaceMeta(output, "name", "twitter:description", description);
   output = replaceMeta(output, "name", "twitter:image", `${siteUrl}/og-image.png`);
+  output = output.replace(/<noscript>[\s\S]*?<\/noscript>/, () => fallback(route, title, description));
+  assert(output.includes(`<h1>${escapeHtml(title)}</h1>`), `Missing route fallback: ${route}`);
+  assert(output.includes(`href="${url}"`), `Missing canonical: ${route}`);
   return output;
 }
 
@@ -64,24 +88,10 @@ const baseHtml = await fs.readFile(path.join(distDir, "index.html"), "utf8");
 
 const homeTitle = "AIToolbox — Local Developer Tools & AI Agent Utilities";
 const homeDescription = `${tools.length} browser-based developer tools and a local MCP workbench for AI agents. Format, validate, convert and inspect data without a hosted upload endpoint.`;
-const homeJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "AIToolbox",
-  url: `${siteUrl}/`,
-  description: homeDescription,
-  applicationCategory: "DeveloperApplication",
-  operatingSystem: "Any",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  featureList:
-    "JSON Formatter, Base64 Encoder, UUID Generator, Regex Tester, Color Contrast Checker, JWT Decoder, JSON Diff, Docker Compose Generator, Nginx Config Generator, JSON to TypeScript",
-};
-
 const homeHtml = withMetadata(baseHtml, {
   title: homeTitle,
   description: homeDescription,
   url: `${siteUrl}/`,
-  jsonLd: homeJsonLd,
 });
 await fs.writeFile(path.join(distDir, "index.html"), homeHtml);
 
@@ -97,7 +107,7 @@ const agentTitle = "Agent Hub — Local MCP Tools & Resources — AIToolbox";
 const agentDescription = "Connect an AI agent to deterministic tools and discover the AIToolbox browser, resource, skill and security catalogs through a local Model Context Protocol server.";
 await writeStaticRoute("agents", withMetadata(homeHtml, {
   title: agentTitle, description: agentDescription, url: `${siteUrl}/agents`,
-  jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: agentTitle, url: `${siteUrl}/agents`, description: agentDescription, isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` } },
+
 }));
 
 const toolsTitle = `All ${tools.length} Developer Tools — AIToolbox`;
@@ -108,34 +118,20 @@ await writeStaticRoute(
     title: toolsTitle,
     description: toolsDescription,
     url: `${siteUrl}/tools`,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: toolsTitle,
-      url: `${siteUrl}/tools`,
-      description: toolsDescription,
-      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
-    },
+
   })
 );
 
 const resourcesTitle = "Developer Resources — AIToolbox";
 const resourcesDescription =
-  "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI builders, design, API, performance, security, deployment and docs.";
+  "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI development platforms, personal AI agents, free AI APIs, design, performance, security, deployment and docs.";
 await writeStaticRoute(
   "resources",
   withMetadata(homeHtml, {
     title: resourcesTitle,
     description: resourcesDescription,
     url: `${siteUrl}/resources`,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: resourcesTitle,
-      url: `${siteUrl}/resources`,
-      description: resourcesDescription,
-      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
-    },
+
   })
 );
 
@@ -148,14 +144,7 @@ await writeStaticRoute(
     title: skillsTitle,
     description: skillsDescription,
     url: `${siteUrl}/skills`,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: skillsTitle,
-      url: `${siteUrl}/skills`,
-      description: skillsDescription,
-      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
-    },
+
   })
 );
 
@@ -168,14 +157,7 @@ await writeStaticRoute(
     title: securityTitle,
     description: securityDescription,
     url: `${siteUrl}/security`,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: securityTitle,
-      url: `${siteUrl}/security`,
-      description: securityDescription,
-      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
-    },
+
   })
 );
 
@@ -188,14 +170,7 @@ await writeStaticRoute(
     title: socialTitle,
     description: socialDescription,
     url: `${siteUrl}/social`,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      name: socialTitle,
-      url: `${siteUrl}/social`,
-      description: socialDescription,
-      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
-    },
+
   })
 );
 
@@ -207,14 +182,7 @@ await writeStaticRoute(
     title: usageTitle,
     description: usageDescription,
     url: `${siteUrl}/usage`,
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      headline: "How to Use AIToolbox",
-      url: `${siteUrl}/usage`,
-      description: usageDescription,
-      isPartOf: { "@type": "WebApplication", name: "AIToolbox", url: `${siteUrl}/` },
-    },
+
   })
 );
 
@@ -224,17 +192,7 @@ for (const tool of tools) {
   const url = `${siteUrl}/tool/${tool.id}`;
   const title = `${tool.name} — AIToolbox`;
   const description = `${tool.description}. Free browser-based developer tool that runs locally without uploads.`;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: title,
-    url,
-    description,
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "Any",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  };
-  const html = withMetadata(homeHtml, { title, description, url, jsonLd });
+  const html = withMetadata(homeHtml, { title, description, url });
   const toolDir = path.join(distDir, "tool", tool.id);
   await fs.mkdir(toolDir, { recursive: true });
   await fs.writeFile(path.join(toolDir, "index.html"), html);
@@ -270,12 +228,7 @@ const notFoundHtml = withMetadata(homeHtml, {
   title: "Page not found — AIToolbox",
   description: `The page you requested does not exist. Browse ${tools.length} free browser-based developer tools.`,
   url: `${siteUrl}/404`,
-  jsonLd: {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: "Page not found — AIToolbox",
-    url: `${siteUrl}/404`,
-  },
+
 });
 // 404 responses must not compete with real catalogue pages in search.
 await fs.writeFile(path.join(distDir, "404.html"), replaceMeta(notFoundHtml, "name", "robots", "noindex, follow"));
