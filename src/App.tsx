@@ -1,5 +1,5 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import Tools from "./pages/Tools";
 import AgentHub from "./pages/AgentHub";
@@ -17,6 +17,11 @@ import SiteFooter from "./components/SiteFooter";
 import SiteHeader from "./components/SiteHeader";
 import SkipLink from "./components/SkipLink";
 
+const LegacySocial = () => {
+  const { search, hash } = useLocation();
+  return <Navigate replace to={{ pathname: "/resources/free-apis/social", search, hash }} />;
+};
+
 const App = () => (
   <TooltipProvider>
     <BrowserRouter>
@@ -33,7 +38,8 @@ const App = () => (
             <Route path="/resources" element={<Resources />} />
             <Route path="/skills" element={<Skills />} />
             <Route path="/security" element={<Security />} />
-            <Route path="/social" element={<Social />} />
+            <Route path="/resources/free-apis/social" element={<Social />} />
+            <Route path="/social" element={<LegacySocial />} />
             <Route path="/usage" element={<Usage />} />
             <Route path="/tool/:toolId" element={<ToolPage />} />
             <Route path="*" element={<NotFound />} />

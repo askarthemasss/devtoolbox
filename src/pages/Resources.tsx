@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { ExternalLink, Search } from "lucide-react";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -16,12 +17,19 @@ const cardClass =
 const Resources = () => {
   useSEO(
     "Developer Resources — AIToolbox",
-    "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI development platforms, personal AI agents, free AI APIs, design, performance, security, deployment and docs.",
+    "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI development platforms, personal AI agents, free APIs, design, performance, security, deployment and docs.",
     "/resources",
   );
 
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>("All");
+  const [params, setParams] = useSearchParams();
+  const category = directoryCategories.find((name) => name === params.get("category")) ?? "All";
+  const setCategory = (name: string) => {
+    const next = new URLSearchParams(params);
+    if (name === "All") next.delete("category");
+    else next.set("category", name);
+    setParams(next, { preventScrollReset: true });
+  };
   const [repoInput, setRepoInput] = useState("");
 
   const repo = useMemo(() => parseGitHubRepo(repoInput), [repoInput]);
@@ -60,11 +68,11 @@ const Resources = () => {
               Developer resources
             </h1>
             <p className="mt-3 text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">
-              The best external tools for the jobs AIToolbox does not do itself, grouped by what
-              you are trying to get done. Every link is the official site and opens in a new tab.
+              Curated tools and API resources, grouped by what
+              you are trying to get done. External links open the official site in a new tab; workbench links stay here.
             </p>
             <p className="mt-4 font-mono text-xs text-muted-foreground">
-              {directoryResources.length} external resources · {directoryCategories.length} categories
+              {directoryResources.length} resources · {directoryCategories.length} categories
             </p>
           </div>
         </div>

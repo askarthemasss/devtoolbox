@@ -1,4 +1,4 @@
-/** Full catalogue for the /social page. Verified against Monid's Free Social API page, Dec 2026. */
+/** Full catalogue for the /resources/free-apis/social page. Verified against Monid's Free Social API page, Dec 2026. */
 export interface SocialEndpoint {
   platform: "Reddit" | "TikTok" | "YouTube";
   endpoint: string;

@@ -1,13 +1,17 @@
 /**
  * Curated external developer resources. Every entry is a best-in-class tool
  * for its job with an official link; this is a directory, not a count.
- * Links open in a new tab and nothing here runs inside AIToolbox.
+ * Links open in a new tab unless a resource has a local workbench.
  */
 export interface Resource {
   name: string;
   description: string;
   url: string;
   category: string;
+  /** Optional AIToolbox workbench; the URL remains the official provider link. */
+  workbenchPath?: string;
+  /** Keep already-published MCP resource URIs stable if the display category changes. */
+  catalogCategory?: string;
   /** Short brand mark shown in Wrapped cards, e.g. "▲" or "LC". */
   logo?: string;
   /** Brand colour for the logo chip (hex). */
@@ -21,7 +25,7 @@ export const resourceCategories = [
   "IDE & Playgrounds",
   "AI Development Platforms",
   "Personal AI Agents",
-  "Free AI APIs",
+  "Free APIs",
   "Diagrams & Whiteboard",
   "Design & Frontend",
   "API & Backend",
@@ -80,15 +84,16 @@ export const resources: Resource[] = [
   { name: "OpenClaw", description: "Open-source personal AI agent you run and self-host yourself.", url: "https://openclaw.ai/", category: "Personal AI Agents" },
   { name: "Hermes Agent", description: "Open-source agent framework you self-host with your own model keys.", url: "https://hermesagent.com/", category: "Personal AI Agents" },
 
-  // Free AI APIs — limits change often; check each console before building on them.
-  { name: "Groq", description: "Free API key, no card, for very fast open-model inference; check current limits.", url: "https://console.groq.com/", category: "Free AI APIs" },
-  { name: "Gemini API (AI Studio)", description: "Free tier for Gemini models via AI Studio, no card; check per-model limits.", url: "https://aistudio.google.com/", category: "Free AI APIs" },
-  { name: "OpenRouter", description: "One key for many models; models tagged :free cost nothing, with daily caps.", url: "https://openrouter.ai/", category: "Free AI APIs" },
-  { name: "Cloudflare Workers AI", description: "Free daily Neuron allowance for open models called from a Worker.", url: "https://developers.cloudflare.com/workers-ai/", category: "Free AI APIs" },
-  { name: "SambaNova Cloud", description: "Free tier on big open models, small daily cap; check current limits.", url: "https://cloud.sambanova.ai/", category: "Free AI APIs" },
-  { name: "Mistral AI", description: "Free Experiment plan for Mistral models; phone verification may apply.", url: "https://console.mistral.ai/", category: "Free AI APIs" },
-  { name: "Cohere", description: "Free trial API key with a monthly call allowance; check current limits.", url: "https://dashboard.cohere.com/", category: "Free AI APIs" },
-  { name: "Cerebras", description: "Fast inference trial; card may be required, not a permanent free tier.", url: "https://cloud.cerebras.ai/", category: "Free AI APIs" },
+  // Free APIs — limits change often; check each console before building on them.
+  { name: "Monid Free Social API", description: "Reddit, TikTok and YouTube search, comments, transcripts and creator profiles. Browse endpoints and build requests; live execution is opt-in and local with your own key.", url: "https://monid.ai/free-social-media-scraper", category: "Free APIs", workbenchPath: "/resources/free-apis/social" },
+  { name: "Groq", description: "Free API key, no card, for very fast open-model inference; check current limits.", url: "https://console.groq.com/", category: "Free APIs", catalogCategory: "Free AI APIs" },
+  { name: "Gemini API (AI Studio)", description: "Free tier for Gemini models via AI Studio, no card; check per-model limits.", url: "https://aistudio.google.com/", category: "Free APIs", catalogCategory: "Free AI APIs" },
+  { name: "OpenRouter", description: "One key for many models; models tagged :free cost nothing, with daily caps.", url: "https://openrouter.ai/", category: "Free APIs", catalogCategory: "Free AI APIs" },
+  { name: "Cloudflare Workers AI", description: "Free daily Neuron allowance for open models called from a Worker.", url: "https://developers.cloudflare.com/workers-ai/", category: "Free APIs", catalogCategory: "Free AI APIs" },
+  { name: "SambaNova Cloud", description: "Free tier on big open models, small daily cap; check current limits.", url: "https://cloud.sambanova.ai/", category: "Free APIs", catalogCategory: "Free AI APIs" },
+  { name: "Mistral AI", description: "Free Experiment plan for Mistral models; phone verification may apply.", url: "https://console.mistral.ai/", category: "Free APIs", catalogCategory: "Free AI APIs" },
+  { name: "Cohere", description: "Free trial API key with a monthly call allowance; check current limits.", url: "https://dashboard.cohere.com/", category: "Free APIs", catalogCategory: "Free AI APIs" },
+  { name: "Cerebras", description: "Fast inference trial; card may be required, not a permanent free tier.", url: "https://cloud.cerebras.ai/", category: "Free APIs", catalogCategory: "Free AI APIs" },
 
   // Diagrams & Whiteboard
   { name: "Excalidraw", description: "Hand-drawn architecture sketches and whiteboards.", url: "https://excalidraw.com/", category: "Diagrams & Whiteboard" },
