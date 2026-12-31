@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resources } from "@/data/resources";
+import { resourceCategories, resources } from "@/data/resources";
 import { dedupeResources, quickOpenResourceValue } from "./quickOpen";
 
 describe("dedupeResources", () => {
@@ -15,9 +15,10 @@ describe("dedupeResources", () => {
     expect(quickOpenResourceValue(deduped[0])).toContain("Packages & Dependencies");
   });
 
-  it("covers every resource category, including Wrapped", () => {
+  it("covers the entire current resource directory and excludes retired seasonal links", () => {
     const categories = new Set(dedupeResources(resources).flatMap((r) => r.categories));
-    expect(categories.has("2026 Dev Wrapped (seasonal)")).toBe(true);
-    expect(categories.size).toBeGreaterThanOrEqual(17);
+    expect(categories).toEqual(new Set(resourceCategories));
+    expect(categories.has("2026 Dev Wrapped (seasonal)")).toBe(false);
+    expect(dedupeResources(resources).some((item) => /Git Wrapped|LeetCode Rewind|DevWrapped\.26/i.test(item.name))).toBe(false);
   });
 });

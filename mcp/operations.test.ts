@@ -54,6 +54,14 @@ test("Free APIs preserves old resource URIs and exposes Monid once as a referenc
     ["reference-only"]
   );
 });
+test("the retired Wrapped references are absent from discovery and exact URI lookup", () => {
+  const retiredPrefix = "aitoolbox://catalog/resources/2026-dev-wrapped-seasonal/";
+  assert.ok(!catalogResources.some((item) => item.uri.startsWith(retiredPrefix)));
+  assert.equal(searchCatalog("wrapped", "resources").total, 0);
+  for (const id of ["google-ai-studio-wrapped", "lovable-wrapped", "vercel-wrapped", "leetcode-rewind", "git-wrapped", "devwrapped-26", "coder-stats-card"]) {
+    assert.equal(readCatalog(retiredPrefix + id), undefined);
+  }
+});
 test("reject unknown names, argument shape and oversized, deep, non-finite inputs", () => {
   for (const result of [
     callOperation("constructor",{}),
