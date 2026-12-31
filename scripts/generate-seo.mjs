@@ -43,7 +43,7 @@ const replaceMeta = (html, attribute, key, value) =>
   );
 
 const pages = [
-  ["/", "Home"], ["/agents", "Agent Hub"], ["/tools", "All developer tools"], ["/resources", "Developer resources"], ["/skills", "Agent skills"], ["/security", "Security tools"], ["/social", "Social data"], ["/usage", "Usage and privacy"],
+  ["/", "Home"], ["/agents", "Agent Hub"], ["/tools", "All developer tools"], ["/resources", "Developer resources"], ["/skills", "Agent skills"], ["/security", "Security tools"], ["/usage", "Usage and privacy"],
 ];
 const linkList = (links) => `<ul>${links.map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join("")}</ul>`;
 function fallback(route, title, description) {
@@ -54,6 +54,7 @@ function fallback(route, title, description) {
   return `<noscript><main style="max-width:48rem;margin:3rem auto;padding:0 1rem;font-family:system-ui;color:CanvasText;background:Canvas">
   <h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p>
   <p>Interactive tools require JavaScript. Browser tools process data locally; the optional MCP server runs on your machine.</p>
+  ${route === "/resources" ? '<h2>Free APIs</h2><p><a href="/resources/free-apis/social">Monid Free Social API</a> — catalogue and local workbench.</p>' : ""}
   ${related.length ? `<h2>${tool ? "Related tools" : "Tool directory"}</h2>${linkList(related.map((item) => [`/tool/${item.id}`, item.name]))}` : ""}
   <nav aria-label="AIToolbox pages"><h2>Explore AIToolbox</h2>${linkList(pages.filter(([href]) => href !== route))}</nav>
   </main></noscript>`;
@@ -125,7 +126,7 @@ await writeStaticRoute(
 
 const resourcesTitle = "Developer Resources — AIToolbox";
 const resourcesDescription =
-  "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI development platforms, personal AI agents, free AI APIs, design, performance, security, deployment and docs.";
+  "A curated directory of best-in-class external developer tools: GitHub repo tools, IDEs, AI development platforms, personal AI agents, free APIs, design, performance, security, deployment and docs.";
 await writeStaticRoute(
   "resources",
   withMetadata(homeHtml, {
@@ -163,13 +164,17 @@ const socialTitle = "Social Data — Reddit, TikTok, YouTube — AIToolbox";
 const socialDescription =
   "Explore Reddit, TikTok and YouTube request examples, comments, transcripts and creator profiles. The hosted page is a catalogue; use the optional local MCP runner for live requests.";
 await writeStaticRoute(
-  "social",
+  "resources/free-apis/social",
   withMetadata(homeHtml, {
     title: socialTitle,
     description: socialDescription,
-    url: `${siteUrl}/social`,
+    url: `${siteUrl}/resources/free-apis/social`,
   })
 );
+
+// Preserve old links on extensionless hosts and static local preview too.
+const redirectHtml = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, follow"><link rel="canonical" href="${siteUrl}/resources/free-apis/social"><meta http-equiv="refresh" content="0;url=/resources/free-apis/social"><title>Social data moved — AIToolbox</title></head><body><p>Social data has moved to <a href="/resources/free-apis/social">Resources → Free APIs</a>.</p></body></html>`;
+await writeStaticRoute("social", redirectHtml);
 
 const usageTitle = "How to Use AIToolbox — Shortcuts, Privacy and Tips";
 const usageDescription = `Find tools, work with inputs and outputs, keep favorites, learn keyboard shortcuts and understand what stays in your browser across ${tools.length} developer tools.`;
@@ -201,7 +206,7 @@ const urls = [
   `<url><loc>${siteUrl}/agents</loc></url>`,
   `<url><loc>${siteUrl}/tools</loc></url>`,
   `<url><loc>${siteUrl}/skills</loc></url>`,
-  `<url><loc>${siteUrl}/social</loc></url>`,
+  `<url><loc>${siteUrl}/resources/free-apis/social</loc></url>`,
   `<url><loc>${siteUrl}/security</loc></url>`,
   `<url><loc>${siteUrl}/resources</loc></url>`,
   `<url><loc>${siteUrl}/usage</loc></url>`,
@@ -234,5 +239,5 @@ if (!homeHtml.includes('name="google-site-verification" content="30SPYX33KBFz1CX
 }
 
 console.log(
-  `SEO: generated metadata for ${tools.length} tools, /agents, /tools, /resources, /skills, /security, /social, /usage, sitemap.xml, robots.txt and 404.html`
+  `SEO: generated metadata for ${tools.length} tools, /agents, /tools, /resources, /skills, /security, /resources/free-apis/social, /usage, sitemap.xml, robots.txt and 404.html`
 );
