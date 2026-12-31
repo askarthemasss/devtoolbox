@@ -29,6 +29,15 @@ describe("Quick Find", () => {
     expect(results("social_search")[0]).toMatchObject({id:"mcp:social_search",kind:"Social data operations"});
   });
 
+  it("finds the Social workbench only as a Free APIs resource", () => {
+    const matches = results("Monid Free Social API");
+    expect(matches.filter((entry) => entry.title === "Monid Free Social API")).toHaveLength(1);
+    expect(matches.find((entry) => entry.title === "Monid Free Social API")).toMatchObject({
+      kind: "Resources", target: { path: "/resources/free-apis/social" },
+    });
+    expect(quickFindEntries.some((entry) => entry.id === "page:social")).toBe(false);
+  });
+
   it("groups matches and offers real mapped related operations without duplicate entries", () => {
     const found = searchQuickFind("json formatter");
     expect(found.groups[0].entries[0].id).toBe("tool:json-formatter");

@@ -66,13 +66,27 @@ test.describe("resources directory", () => {
     await expect(page.getByRole("link", { name: /Meta Muse/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /OpenClaw/ })).toBeVisible();
 
-    await page.getByRole("button", { name: "Free AI APIs", exact: true }).click();
+    await page.getByRole("button", { name: "Free APIs", exact: true }).click();
     await expect(page.getByRole("link", { name: /^Groq/ })).toBeVisible();
     await expect(page.getByRole("link", { name: /OpenRouter/ })).toBeVisible();
   });
 
+  test("lists the social workbench exactly once under Free APIs and returns to that filter", async ({ page }) => {
+    await page.getByRole("button", { name: "Free APIs", exact: true }).click();
+    const group = page.getByRole("region", { name: "Free APIs" });
+    const link = group.getByRole("link", { name: /Monid Free Social API/ });
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute("href", "/resources/free-apis/social");
+    await link.click();
+    await expect(page).toHaveURL(/\/resources\/free-apis\/social$/);
+    await expect(page.getByRole("heading", { name: "Social data", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "Free APIs", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Free APIs", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(group.getByRole("link", { name: /Monid Free Social API/ })).toBeVisible();
+  });
+
   test("does not list the seasonal 2026 Dev Wrapped category", async ({ page }) => {
-    await expect(page.getByText("92 external resources · 16 categories")).toBeVisible();
+    await expect(page.getByText("93 resources · 16 categories")).toBeVisible();
     await expect(page.getByRole("button", { name: "2026 Dev Wrapped (seasonal)", exact: true })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "2026 Dev Wrapped (seasonal)" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Google AI Studio Wrapped|LeetCode Rewind|Git Wrapped/ })).toHaveCount(0);

@@ -79,7 +79,7 @@ function CatalogRow({ entry }: { entry: CatalogEntry }) {
       {entry.mode === "callable" && <p className="mt-1 break-all font-mono text-xs text-primary" translate="no">{entry.capability.name}</p>}
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.description}</p>
       <p className="mt-2 text-xs text-muted-foreground">{entry.category}{entry.mode === "reference" && ` · ${entry.source}`}</p>
-      {entry.mode === "callable" && entry.capability.network && <Link to="/social" className={focusLink}>Social setup and limits</Link>}
+      {entry.mode === "callable" && entry.capability.network && <Link to="/resources/free-apis/social" className={focusLink}>Social setup and limits</Link>}
       {entry.mode === "callable" && (
         <>
           <details className="mt-3 border-t border-border pt-2">

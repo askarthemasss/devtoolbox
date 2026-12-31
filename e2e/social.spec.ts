@@ -3,7 +3,7 @@ import { expectNoAccessibilityViolations } from "./helpers";
 
 test.describe("social page", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/social");
+    await page.goto("/resources/free-apis/social");
     await expect(page.getByRole("heading",{name:"Social data"})).toBeVisible();
   });
   test("shows catalogue, local setup, and MCP tool documentation",async({page})=>{
@@ -58,13 +58,21 @@ test.describe("social page", () => {
     await expect(page.getByRole("button",{name:"Run locally",exact:true})).toBeDisabled();
     await expect(page.getByRole("button",{name:"Copy MCP tool call"})).toBeEnabled();
   });
-  test("small and tablet headers keep Social link reachable without overflow",async({page})=>{
-    for (const width of [360,640,768,1024]) {
+  test("responsive headers show Resources active and no standalone Social tab",async({page})=>{
+    for (const width of [320,360,640,768,1024,1440]) {
       await page.setViewportSize({width,height:740});
-      await page.goto("/social");
-      await expect(page.getByRole("link",{name:"Social",exact:true})).toBeVisible();
+      await page.goto("/resources/free-apis/social");
+      const nav=page.getByRole("navigation",{name:"Primary"});
+      await expect(nav.getByRole("link",{name:"Resources",exact:true})).toHaveAttribute("aria-current","page");
+      await expect(nav.getByRole("link",{name:"Social",exact:true})).toHaveCount(0);
+      await expect(page.getByRole("link",{name:"Free APIs",exact:true})).toBeVisible();
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     }
+  });
+  test("legacy social URL redirects to the resource workbench", async ({ page }) => {
+    await page.goto("/social");
+    await expect(page).toHaveURL(/\/resources\/free-apis\/social$/);
+    await expect(page.getByRole("heading",{name:"Social data",exact:true})).toBeVisible();
   });
   test("has no accessibility violations",async({page})=>{await expectNoAccessibilityViolations(page);});
 });

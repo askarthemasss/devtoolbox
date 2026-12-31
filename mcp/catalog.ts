@@ -39,10 +39,11 @@ const items: CatalogItem[] = [
     ...(item.network ? { network: true, note: "Opt-in Monid provider; requires MONID_API_KEY and sends the query externally. Free-only checks apply." } : {}),
   })),
   ...resources.map((item): CatalogItem => ({
-    uri: uri("resources", externalId(item.category, item.name)), kind: "resources", title: item.name,
+    uri: uri("resources", externalId(item.catalogCategory ?? item.category, item.name)), kind: "resources", title: item.name,
     category: item.category, description: item.description, access: "reference-only", url: item.url,
     ...(item.category === wrappedCategory ? { seasonal: true, note: "Seasonal catalog entry; availability is not guaranteed." } : {}),
     ...(item.copyPhrase ? { copyPhrase: item.copyPhrase } : {}),
+    ...(item.workbenchPath ? { browserPath: item.workbenchPath } : {}),
   })),
   ...skills.map((item): CatalogItem => ({
     uri: uri("skills", externalId(item.category, item.name)), kind: "skills", title: item.name,

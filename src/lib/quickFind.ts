@@ -25,7 +25,6 @@ const pages = [
   ["resources", "Developer resources", "Curated external tools by category", "/resources"],
   ["skills", "Agent skills", "Popular skills from official publishers", "/skills"],
   ["security", "Security tools", "Secure your repo, code and agents", "/security"],
-  ["social", "Social data", "Reddit, TikTok and YouTube search, comments, transcripts and creator profiles", "/social"],
   ["usage", "Usage guide", "Shortcuts, privacy and how the tools work", "/usage"],
 ] as const;
 
@@ -53,7 +52,7 @@ export const quickFindEntries: readonly FindEntry[] = [
   ...dedupeResources(resources).map((resource): FindEntry => ({
     id: `resource:${resource.name}:${resource.url}`, title: resource.name,
     description: resource.description, category: resource.category, kind: "Resources",
-    target: { url: resource.url }, aliases: resource.categories,
+    target: resource.workbenchPath ? { path: resource.workbenchPath } : { url: resource.url }, aliases: resource.categories,
   })),
   ...skills.map((skill): FindEntry => ({
     id: `skill:${skill.name}:${skill.url}`, title: skill.name,

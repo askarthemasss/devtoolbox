@@ -1,4 +1,5 @@
-import { ExternalLink } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import CopyButton from "@/components/CopyButton";
 import type { Resource } from "@/data/resources";
 import { cn } from "@/lib/utils";
@@ -9,7 +10,7 @@ interface ResourceCardProps {
 }
 
 /**
- * One external-resource card. The card body is a link; when the resource
+ * One resource card. The card body is a link; when the resource
  * carries a mail search phrase, a separate copy button sits below it so
  * interactive elements are never nested inside the anchor.
  */
@@ -20,28 +21,42 @@ const ResourceCard = ({ resource, className }: ResourceCardProps) => (
       className,
     )}
   >
-    <a
-      href={resource.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex min-w-0 flex-1 flex-col gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-    >
-      <span className="flex items-center gap-2 font-mono text-sm text-foreground">
-        {resource.logo && (
-          <span
-            aria-hidden="true"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-secondary font-mono text-[11px] font-bold"
-            style={{ color: resource.logoColor ?? "inherit" }}
-          >
-            {resource.logo}
-          </span>
-        )}
-        {resource.name}
-        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="sr-only">(opens in a new tab)</span>
-      </span>
-      <span className="text-xs leading-relaxed text-muted-foreground">{resource.description}</span>
-    </a>
+    {resource.workbenchPath ? (
+      <Link
+        to={resource.workbenchPath}
+        className="flex min-w-0 flex-1 flex-col gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <span className="flex items-center gap-2 font-mono text-sm text-foreground">
+          {resource.name}
+          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </span>
+        <span className="text-xs leading-relaxed text-muted-foreground">{resource.description}</span>
+        <span className="text-xs font-medium text-primary">Open workbench and setup</span>
+      </Link>
+    ) : (
+      <a
+        href={resource.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex min-w-0 flex-1 flex-col gap-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      >
+        <span className="flex items-center gap-2 font-mono text-sm text-foreground">
+          {resource.logo && (
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-secondary font-mono text-[11px] font-bold"
+              style={{ color: resource.logoColor ?? "inherit" }}
+            >
+              {resource.logo}
+            </span>
+          )}
+          {resource.name}
+          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="sr-only">(opens in a new tab)</span>
+        </span>
+        <span className="text-xs leading-relaxed text-muted-foreground">{resource.description}</span>
+      </a>
+    )}
     {resource.copyPhrase && (
       <div className="mt-1 flex min-w-0 items-center gap-2">
         <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground">

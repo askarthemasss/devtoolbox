@@ -38,6 +38,8 @@ test.describe("catalogue shell", () => {
   });
 
   test("quick search finds resources and opens them externally", async ({ page, context }) => {
+    // Validate the new-tab destination without depending on an external website.
+    await context.route("https://excalidraw.com/**", route => route.fulfill({ body: "Excalidraw fixture" }));
     await page.goto("/");
     await page.getByRole("button", { name: /Quick open/ }).click();
 
@@ -294,7 +296,7 @@ test.describe("mobile controls", () => {
   test("header nav and quick open fit 360px without overflow", async ({ page }) => {
     await page.goto("/security");
 
-    for (const name of ["Agents", "Tools", "Resources", "Skills", "Security", "Social", "Usage"]) {
+    for (const name of ["Agents", "Tools", "Resources", "Skills", "Security", "Usage"]) {
       const link = page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name });
       await expect(link).toBeVisible();
       const box = await link.boundingBox();

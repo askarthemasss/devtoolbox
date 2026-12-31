@@ -42,6 +42,18 @@ test("all built-in and curated catalog entries are accessible with exact local U
   assert.equal(results.nextOffset,2);
   assert.notDeepEqual(searchCatalog("json","tools",2,2).entries,results.entries);
 });
+test("Free APIs preserves old resource URIs and exposes Monid once as a reference", () => {
+  for (const id of ["groq", "gemini-api-ai-studio", "openrouter", "cloudflare-workers-ai", "sambanova-cloud", "mistral-ai", "cohere", "cerebras"]) {
+    const ref = readCatalog(`aitoolbox://catalog/resources/free-ai-apis/${id}`) as { category: string } | undefined;
+    assert.equal(ref?.category, "Free APIs");
+  }
+  const monid = readCatalog("aitoolbox://catalog/resources/free-apis/monid-free-social-api");
+  assert.ok(monid);
+  assert.deepEqual(
+    catalogSummaries.filter(item => item.kind === "resources" && item.title === "Monid Free Social API").map(item => item.access),
+    ["reference-only"]
+  );
+});
 test("reject unknown names, argument shape and oversized, deep, non-finite inputs", () => {
   for (const result of [
     callOperation("constructor",{}),

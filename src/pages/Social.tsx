@@ -99,7 +99,7 @@ const Social = () => {
   useSEO(
     "Social Data — Reddit, TikTok, YouTube — AIToolbox",
     "Explore Reddit, TikTok and YouTube request examples, comments, transcripts and creator profiles. The hosted page is a catalogue; use the optional local MCP runner for live requests.",
-    "/social",
+    "/resources/free-apis/social",
   );
 
   const [local, setLocal] = useState(false);
@@ -171,7 +171,7 @@ const Social = () => {
       <RateLimitPopup error={rateLimit} onClose={() => setRateLimit(null)} />
       <section aria-labelledby="social-heading" className="border-b border-border bg-card/30">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
-          <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Social" }]} />
+          <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Resources", to: "/resources" }, { label: "Free APIs", to: "/resources?category=Free+APIs#resources-free-apis" }, { label: "Social data" }]} />
           <div className="mt-6 max-w-3xl">
             <h1 id="social-heading" className="flex items-center gap-2 text-balance font-mono text-3xl font-bold leading-tight text-foreground sm:text-4xl">
               <MessagesSquare className="h-7 w-7 shrink-0 text-primary" aria-hidden="true" />
@@ -204,7 +204,7 @@ const Social = () => {
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
             <li>Create a free API key at <a href="https://monid.ai" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">monid.ai</a>.</li>
             <li>In your cloned AIToolbox directory, set <code>MONID_API_KEY</code> in the terminal environment. Never paste the secret into a hosted website or commit it.</li>
-            <li>Start the local workbench and open <code>http://127.0.0.1:4173/social</code>, or copy a tool call for MCP.</li>
+            <li>Start the local workbench and open <code className="break-all">http://127.0.0.1:4173/resources/free-apis/social</code>, or copy a tool call for MCP.</li>
           </ol>
           <div className="mt-3 flex min-w-0 items-start gap-2">
             <pre className="min-w-0 flex-1 overflow-x-auto rounded-md border border-border bg-background p-3 font-mono text-xs">{LOCAL_SETUP}</pre>
