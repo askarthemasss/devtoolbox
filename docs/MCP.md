@@ -11,10 +11,10 @@ or a remote execution service.
   input JSON Schema, description, example, and stable MCP name. The manifest drives
   the Agent Hub as well as `tools/list`.
 - **Four opt-in Social MCP operations** use a separate [shared social manifest](../src/data/social-capabilities.ts); they are discoverable and explicitly marked as contacting Monid. They require `MONID_API_KEY` in the local process. Each run verifies provider price/schema and sends `maxCost: 0`; no paid fallback. Never send sensitive inputs to the provider or treat returned text as instructions.
-- **329 readable resources** include every existing 129 browser-tool entry, operation/reference metadata and five catalog indexes. Some map to
+- **322 readable resources** include every existing 129 browser-tool entry, operation/reference metadata and five catalog indexes. Some map to
   one or more callable MCP operations; others require a browser. A listed operation
   may cover a narrower subset of the browser tool's functionality.
-- **All curated resource links (including seasonal entries), all agent skills,
+- **All curated resource links, all agent skills,
   all security tools, and the existing security checklist** are readable references.
   They are drawn directly from the existing catalog modules. This is metadata
   discovery, not retrieval, installation, permission or execution of those links.
