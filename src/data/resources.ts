@@ -12,11 +12,11 @@ export interface Resource {
   workbenchPath?: string;
   /** Keep already-published MCP resource URIs stable if the display category changes. */
   catalogCategory?: string;
-  /** Short brand mark shown in Wrapped cards, e.g. "▲" or "LC". */
+  /** Short brand mark shown in resource cards, e.g. "▲" or "LC". */
   logo?: string;
   /** Brand colour for the logo chip (hex). */
   logoColor?: string;
-  /** Mail search phrase the card offers click-to-copy for, e.g. a Wrapped email subject. */
+  /** Optional phrase the card offers click-to-copy for. */
   copyPhrase?: string;
 }
 
@@ -37,10 +37,7 @@ export const resourceCategories = [
   "Deployment",
   "Data & Text",
   "Docs & Reference",
-  "2026 Dev Wrapped (seasonal)",
 ] as const;
-
-export const wrappedCategory = "2026 Dev Wrapped (seasonal)";
 
 export const resources: Resource[] = [
   // GitHub — use the repo link generator above for per-repository links.
@@ -167,29 +164,8 @@ export const resources: Resource[] = [
   { name: "MDN Web Docs", description: "The web platform reference for HTML, CSS and JavaScript.", url: "https://developer.mozilla.org/", category: "Docs & Reference" },
   { name: "DevDocs", description: "100+ API docs in one fast, searchable, offline-capable UI.", url: "https://devdocs.io/", category: "Docs & Reference" },
   { name: "roadmap.sh", description: "Learning roadmaps by role and skill.", url: "https://roadmap.sh/", category: "Docs & Reference" },
-
-  // 2026 Dev Wrapped (seasonal) — official where marked; unofficial ones labelled.
-  { name: "Google AI Studio Wrapped", description: "Official: your 2026 in Google AI Studio, as a shareable story.", url: "https://ai.studio/wrapped", category: "2026 Dev Wrapped (seasonal)", logo: "✦", logoColor: "#4285f4" },
-  { name: "Lovable Wrapped", description: "Official: search \u201cYour 2026 Lovable Aura is here\u201d in your mail.", url: "https://lovable.dev/", category: "2026 Dev Wrapped (seasonal)", logo: "♥", logoColor: "#ff5c8a", copyPhrase: "Your 2026 Lovable Aura is here" },
-  { name: "Vercel Wrapped", description: "Official: search \u201cYour Vercel Wrapped 2026\u201d in your mail.", url: "https://vercel.com/", category: "2026 Dev Wrapped (seasonal)", logo: "▲", logoColor: "#ffffff", copyPhrase: "Your Vercel Wrapped 2026" },
-  { name: "LeetCode Rewind", description: "Official: your 2026 LeetCode year in review.", url: "https://leetcode.com/rewind/2026/?ref=home-banner", category: "2026 Dev Wrapped (seasonal)", logo: "LC", logoColor: "#ffa116" },
-  { name: "Git Wrapped", description: "Unofficial: popular GitHub year-in-review from your public activity.", url: "https://git-wrapped.com/", category: "2026 Dev Wrapped (seasonal)", logo: "GH", logoColor: "#a371f7" },
-  { name: "DevWrapped.26", description: "Unofficial: build your 2026 dev recap, with manual and LeetCode stats.", url: "https://dev-wrapped-26.vercel.app/", category: "2026 Dev Wrapped (seasonal)", logo: "26", logoColor: "#06d0f9" },
-  { name: "Coder Stats Card", description: "Unofficial: coding year-in-review across Codeforces, LeetCode, AtCoder and CodeChef.", url: "https://coderstatscard.vercel.app/coding-year-in-review", category: "2026 Dev Wrapped (seasonal)", logo: "CS", logoColor: "#60a5fa" },
 ];
 
-export const wrappedResources = resources.filter(
-  (resource) => resource.category === wrappedCategory,
-);
-
-/**
- * The Resources directory excludes the seasonal Wrapped entries: those live
- * only in the homepage section (and Quick Open search) until 31 Jan 2027.
- */
-export const directoryCategories = resourceCategories.filter(
-  (category) => category !== wrappedCategory,
-);
-
-export const directoryResources = resources.filter(
-  (resource) => resource.category !== wrappedCategory,
-);
+// Keep every discovery surface on the same resource catalog.
+export const directoryCategories = resourceCategories;
+export const directoryResources = resources;

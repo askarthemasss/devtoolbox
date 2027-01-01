@@ -66,7 +66,7 @@ inspect those definitions even when a human is viewing the public static website
 
 There are **37 callable MCP operations** and five reusable prompts in this
 foundation. Every existing browser utility, curated resource, skill and security
-reference is discoverable through MCP, including seasonal resource entries.
+reference is discoverable through MCP.
 Each browser metadata entry indicates whether it has a corresponding executable
 operation or remains browser-only. Explicit external reference-only metadata
 does not mean the linked service is integrated or available to the agent.

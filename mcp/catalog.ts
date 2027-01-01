@@ -1,5 +1,5 @@
 import { tools } from "../src/data/tools.ts";
-import { resources, wrappedCategory } from "../src/data/resources.ts";
+import { resources } from "../src/data/resources.ts";
 import { skills } from "../src/data/skills.ts";
 import { ghSecureCommands, securityChecklist, securityTools } from "../src/data/security.ts";
 import { agentCapabilities, getCapabilityForTool } from "../src/data/agent-capabilities.ts";
@@ -41,7 +41,6 @@ const items: CatalogItem[] = [
   ...resources.map((item): CatalogItem => ({
     uri: uri("resources", externalId(item.catalogCategory ?? item.category, item.name)), kind: "resources", title: item.name,
     category: item.category, description: item.description, access: "reference-only", url: item.url,
-    ...(item.category === wrappedCategory ? { seasonal: true, note: "Seasonal catalog entry; availability is not guaranteed." } : {}),
     ...(item.copyPhrase ? { copyPhrase: item.copyPhrase } : {}),
     ...(item.workbenchPath ? { browserPath: item.workbenchPath } : {}),
   })),

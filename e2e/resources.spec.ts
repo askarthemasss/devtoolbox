@@ -95,32 +95,30 @@ test.describe("resources directory", () => {
   });
 });
 
-test.describe("homepage wrapped section", () => {
-  test("shows in season and auto-hides after January 2027", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.clock.install({ time: new Date(2026, 11, 23, 12, 0, 0) });
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Git Wrapped/ })).toBeVisible();
-    await expect(page.getByText(/Unofficial: popular GitHub/)).toBeVisible();
-    await expect(page.getByText(/Your Vercel Wrapped 2026/).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /LeetCode Rewind/ })).toHaveAttribute(
-      "href",
-      "https://leetcode.com/rewind/2026/?ref=home-banner",
-    );
-    await expect(page.getByRole("link", { name: /tokenwrapped/ })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: /Agents Wrapped/ })).toHaveCount(0);
-    await page.getByRole("button", { name: "Copy mail search phrase for Lovable Wrapped" }).click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
-      "Your 2026 Lovable Aura is here",
-    );
-    // The agent-first hero remains first; the seasonal section sits immediately below it.
-    const wrappedBox = await page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" }).boundingBox();
-    const heroBox = await page.getByRole("heading", { name: "One toolbox. For people and agents." }).boundingBox();
-    expect(wrappedBox && heroBox && heroBox.y < wrappedBox.y).toBe(true);
+test.describe("retired homepage Wrapped section", () => {
+  for (const width of [360, 1440]) {
+    test(`does not render the seasonal section at ${width}px, even during its old season`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.clock.setFixedTime(new Date(2026, 11, 23, 12, 0, 0));
+      await page.goto("/");
+      await expect(page.getByRole("heading", { name: "One toolbox. For people and agents." })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Start with a common job" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: /Git Wrapped|LeetCode Rewind|DevWrapped\.26/ })).toHaveCount(0);
+      await expect(page.getByText(/Seasonal · until 31 January 2027/)).toHaveCount(0);
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+  }
 
-    await page.clock.setFixedTime(new Date(2027, 1, 1, 12, 0, 0));
-    await page.reload();
-    await expect(page.getByRole("heading", { name: "Find your 2026 Dev Wrapped" })).toHaveCount(0);
+  test("retired resources do not appear in Quick Open or the Agent Hub", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Quick open/ }).click();
+    await page.getByRole("combobox", { name: "Search tools, MCP operations, resources, skills and security references" }).fill("Git Wrapped");
+    await expect(page.getByText("No matching items")).toBeVisible();
+    await expect(page.getByRole("option")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await page.goto("/agents?mode=reference&q=Git%20Wrapped#catalog");
+    await expect(page.getByRole("searchbox", { name: "Search capabilities" })).toHaveValue("Git Wrapped");
+    await expect(page.getByText(/No capabilities match/)).toBeVisible();
   });
 });

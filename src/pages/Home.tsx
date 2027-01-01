@@ -5,13 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import CategoryIndexPanel from "@/components/CategoryIndexPanel";
 import SectionHeading from "@/components/SectionHeading";
-import ResourceCard from "@/components/ResourceCard";
 import ToolLink from "@/components/ToolLink";
 import { popularTools } from "@/data/curated";
-import { directoryCategories, directoryResources, wrappedResources } from "@/data/resources";
+import { directoryCategories, directoryResources } from "@/data/resources";
 import { skillCategories, skills } from "@/data/skills";
 import { securityCategories, securityTools } from "@/data/security";
-import { isWrappedSeason } from "@/lib/wrapped";
 import { agentCapabilities } from "@/data/agent-capabilities";
 import { tools, type Tool } from "@/data/tools";
 import { useRecentTools } from "@/hooks/useRecentTools";
@@ -150,32 +148,6 @@ const Home = () => {
           </div>
         </div>
       </section>
-
-      {isWrappedSeason() && (
-        <div className="mx-auto max-w-6xl px-4 pt-6">
-
-          <section aria-labelledby="wrapped-heading" className="wrapped-glow relative overflow-hidden rounded-xl border border-primary/50 bg-card p-5 sm:p-6">
-            <p className="wrapped-sparkle font-mono text-xs text-primary">✨ Seasonal · until 31 January 2027</p>
-            <h2 id="wrapped-heading" className="mt-2 font-mono text-lg font-bold text-foreground">
-              Find your 2026 Dev Wrapped
-            </h2>
-            <p className="mt-1 max-w-2xl text-pretty text-sm leading-relaxed text-muted-foreground">
-              Every developer year-in-review in one place: official Wrapped pages plus the best
-              unofficial GitHub ones, labelled as such.
-            </p>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {wrappedResources.map((resource) => (
-                <li key={resource.name} className="min-w-0">
-                  <ResourceCard
-                    resource={resource}
-                    className="h-full bg-background hover:border-primary/70 hover:shadow-[0_0_18px_rgba(6,208,249,0.25)]"
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      )}
 
       <div className="mx-auto max-w-6xl px-4 py-10">
         <section aria-labelledby="popular-heading">
